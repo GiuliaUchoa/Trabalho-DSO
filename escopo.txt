@@ -1,0 +1,66 @@
+Problema
+Implementar um sistema orientado a objetos em Python para gerenciamento de clínicas,
+profissionais de saúde e atendimentos de pacientes.
+Escopo
+O gerenciamento de uma clínica de saúde envolve o controle de pacientes, profissionais, consultas e
+pagamentos, exigindo organização e planejamento para garantir um atendimento eficiente.
+O sistema deve permitir o cadastro de clínicas, contendo informações como nome, localização
+(cidade) e descrição.
+Também devem ser cadastradas as pessoas envolvidas no sistema, incluindo pacientes e profissionais
+de saúde. O cadastro deve contemplar: nome, celular e CPF.
+Os profissionais de saúde devem possuir informações adicionais, como especialidade e registro
+profissional.
+O sistema deve permitir o agendamento de atendimentos (consultas) entre pacientes e profissionais.
+Cada atendimento deve conter: clínica, paciente, profissional, data, horário (início e fim), tipo de
+atendimento (consulta, exame, retorno, etc.) e valor.
+Além disso, deve ser possível registrar procedimentos ou serviços realizados durante o atendimento.
+Cada procedimento deve conter: descrição, custo, e profissional responsável.
+Após o agendamento, deve ser feito o controle dos pagamentos dos atendimentos. O sistema deve
+permitir pagamentos parciais (parcelamento). O registro do pagamento deve conter: data,
+atendimento, paciente, valor pago, e deve ser possível calcular o valor restante.
+Considere algumas regras:
+1. Somente pacientes com mais de 18 anos completos podem realizar atendimentos de forma
+independente.
+2. Os atendimentos devem ocorrer dentro do período de funcionamento da clínica.
+3. Os pagamentos devem ser realizados até a data do atendimento.
+4. Os pagamentos podem ser realizados em três modalidades:
+a. Dinheiro
+b. PIX (incluindo o CPF do pagador)
+c. Cartão de crédito (incluindo número do cartão e bandeira)
+Restrições de escopo
+● Para simplificar, o sistema contempla apenas funcionalidades básicas, não abordando
+prontuário médico completo, prescrições ou regulamentações específicas da área da saúde.
+● Cadastros
+○ Pessoas (pacientes e profissionais)
+○ Clínicas
+○ Tipos de atendimento
+● Registros
+○ Atendimentos (consultas/exames)
+○ Procedimentos realizados
+○ Pagamentos
+● Relatórios
+○ Clínicas com maior número de atendimentos
+○ Atendimentos mais caros e mais baratos
+○ Procedimentos mais realizados (mais populares)
+○ Procedimentos mais caros e mais baratos
+Entregas
+● Deve ser entregue no moodle da disciplina até o dia 15/10/2026:
+○ Um documento em formato PDF descrevendo como foi a divisão das
+atividades do trabalho entre os membros da equipe. Máximo de 1 página.
+○ Uma figura com o diagrama de classes completo, seguindo a notação UML.
+○ Código-fonte orientado a objetos em Python completo.
+○ Link do git com commits do trabalho.
+Critérios de avaliação
+Critérios funcionais:
+● Cadastros, contemplando para cada um: inclusão, exclusão, alteração e listagem (2,0
+pontos);
+● Registros, contemplando para cada um: inclusão, exclusão, alteração e listagem (1,5
+pontos);
+● Emissão dos relatórios (1,5 pontos).
+Além desses critérios funcionais, também serão avaliados:
+● Qualidade, uso da notação e consistência do diagrama de classes (1,0 ponto);
+● Utilização correta de: associação, agregação e composição (é preciso apresentar um
+exemplo de cada) (1,0 ponto);
+● Utilização correta de: herança e classes abstratas (1,0 ponto);
+● Tratamento de todas as exceções (1,0 ponto);
+● Utilização correta do MVC (1,0 ponto).
