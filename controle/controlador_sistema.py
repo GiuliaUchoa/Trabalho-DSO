@@ -15,13 +15,10 @@ class ControladorSistema:
         self.__controlador_profissionais = ControladorProfissionais()
         self.__controlador_procedimento = ControladorProcedimento(controlador_profissionais=self.__controlador_profissionais)
         self.__controlador_tipo_atendimento = ControladorTipoAtendimento()
-        self.__controlador_atendimento = ControladorAtendimento(
-            controlador_clinica=self.__controlador_clinica,
-            controlador_paciente=self.__controlador_paciente,
+        self.__controlador_atendimento = ControladorAtendimento(controlador_clinica=self.__controlador_clinica,controlador_paciente=self.__controlador_paciente,
             controlador_profissionais=self.__controlador_profissionais,
             controlador_tipo_atendimento=self.__controlador_tipo_atendimento,
-            controlador_procedimento=self.__controlador_procedimento,
-        )
+            controlador_procedimento=self.__controlador_procedimento,)
         self.__controlador_relatorios = ControladorRelatorios(
             controlador_clinica=self.__controlador_clinica,
             controlador_atendimento=self.__controlador_atendimento,
