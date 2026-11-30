@@ -6,6 +6,7 @@ from entidade.pagamento_dinheiro import PagamentoDinheiro
 from entidade.pagamento_pix import PagamentoPix
 from entidade.pagamento_cartao import PagamentoCartao
 from limite.tela_atendimento import TelaAtendimento
+from persistencia.atendimento_dao import AtendimentoDAO
 
 from excecoes.atendimento_nao_encontrado_exception import AtendimentoNaoEncontradoException
 from excecoes.clinica_nao_encontrada_exception import ClinicaNaoEncontradaException
@@ -34,13 +35,20 @@ class ControladorAtendimento:
         self.__controlador_tipo_atendimento = controlador_tipo_atendimento
         self.__controlador_procedimento = controlador_procedimento
 
-        self.__atendimentos: list[Atendimento] = []
+        self.__atendimento_dao = AtendimentoDAO()
         self.__tela_atendimento = TelaAtendimento()
-        self.__contador_id = 1
+        self.__contador_id = self.__calcular_proximo_id()
+
+    def __calcular_proximo_id(self) -> int:
+        maior_id = 0
+        for atend in self.__atendimento_dao.get_all():
+            if atend.id_atendimento is not None and atend.id_atendimento > maior_id:
+                maior_id = atend.id_atendimento
+        return maior_id + 1
 
     @property
     def atendimentos(self) -> list[Atendimento]:
-        return self.__atendimentos
+        return list(self.__atendimento_dao.get_all())
 
     @property
     def tela_atendimento(self) -> TelaAtendimento:
@@ -50,10 +58,7 @@ class ControladorAtendimento:
         pass
 
     def buscar_atendimento_por_id(self, id_atendimento: int) -> Optional[Atendimento]:
-        for atend in self.__atendimentos:
-            if atend.id_atendimento == id_atendimento:
-                return atend
-        return None
+        return self.__atendimento_dao.get(id_atendimento)
 
     def buscar_atendimento(self, id_atendimento: Optional[int] = None) -> Optional[Atendimento]:
         if id_atendimento is None:
@@ -109,7 +114,9 @@ class ControladorAtendimento:
             id_atendimento=self.__contador_id,
         )
         self.__contador_id += 1
-        self.__atendimentos.append(novo_atendimento)
+        self.__atendimento_dao.add(novo_atendimento)
+        if self.__controlador_clinica is not None and hasattr(self.__controlador_clinica, "atualizar_clinica"):
+            self.__controlador_clinica.atualizar_clinica(clinica)
         self.__tela_atendimento.mostrar_mensagem(
             f"Atendimento #{novo_atendimento.id_atendimento} agendado com sucesso para {data_atendimento.strftime('%d/%m/%Y')}!"
         )
@@ -120,10 +127,17 @@ class ControladorAtendimento:
         if atendimento is None:
             raise AtendimentoNaoEncontradoException(id_atendimento)
 
-        if hasattr(atendimento.clinica, "remover_atendimento"):
+        if self.__controlador_clinica is not None and hasattr(atendimento.clinica, "nome"):
+            clinica_atual = self.__controlador_clinica.buscar_clinica(atendimento.clinica.nome)
+            if clinica_atual is not None:
+                for atend_cli in list(clinica_atual.atendimentos):
+                    if atend_cli.id_atendimento == id_atendimento:
+                        clinica_atual.remover_atendimento(atend_cli)
+                self.__controlador_clinica.atualizar_clinica(clinica_atual)
+        elif hasattr(atendimento.clinica, "remover_atendimento"):
             atendimento.clinica.remover_atendimento(atendimento)
 
-        self.__atendimentos.remove(atendimento)
+        self.__atendimento_dao.remove(id_atendimento)
         self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atendimento} cancelado/excluído com sucesso!")
 
     def alterar_atendimento(self, id_atendimento: int, novos_dados: dict) -> None:
@@ -143,10 +157,11 @@ class ControladorAtendimento:
         if "valor_total" in novos_dados and novos_dados["valor_total"] is not None:
             atendimento.valor_total = novos_dados["valor_total"]
 
+        self.__atendimento_dao.update(atendimento)
         self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atendimento} atualizado com sucesso!")
 
     def listar_atendimentos(self) -> list[Atendimento]:
-        return self.__atendimentos
+        return self.atendimentos
 
     def registra_procedimento(self, id_atendimento: int, nome_procedimento: str) -> None:
         atendimento = self.buscar_atendimento_por_id(id_atendimento)
@@ -160,6 +175,7 @@ class ControladorAtendimento:
             raise ProcedimentoNaoEncontradoException(nome_procedimento)
 
         atendimento.adicionar_procedimento(procedimento)
+        self.__atendimento_dao.update(atendimento)
         self.__tela_atendimento.mostrar_mensagem(
             f"Procedimento '{procedimento.nome}' (R$ {procedimento.custo:.2f}) registrado com sucesso no Atendimento #{id_atendimento}!"
         )
@@ -212,6 +228,7 @@ class ControladorAtendimento:
             raise PagamentoInvalidoException("Modalidade de pagamento inválida.")
 
         atendimento.adicionar_pagamento(pagamento)
+        self.__atendimento_dao.update(atendimento)
         self.__tela_atendimento.mostrar_mensagem(
             f"Pagamento de R$ {valor_pago:.2f} registrado com sucesso! Saldo restante: R$ {atendimento.calcular_valor_a_pagar():.2f}."
         )
@@ -315,12 +332,13 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostrar_mensagem(f"Erro ao alterar atendimento: {e}")
 
     def __listar_atendimentos_fluxo(self) -> None:
-        if not self.__atendimentos:
+        atendimentos = self.atendimentos
+        if not atendimentos:
             self.__tela_atendimento.mostrar_mensagem("Nenhum atendimento cadastrado no sistema.")
             return
 
         self.__tela_atendimento.mostra_cabecalho_lista()
-        for atend in self.__atendimentos:
+        for atend in atendimentos:
             self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
 
     def __buscar_atendimento_fluxo(self) -> None:

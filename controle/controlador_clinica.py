@@ -2,6 +2,7 @@ from datetime import time
 from typing import Optional
 from entidade.clinica import Clinica
 from limite.tela_clinica import TelaClinica
+from persistencia.clinica_dao import ClinicaDAO
 from excecoes.clinica_ja_cadastrada_exception import ClinicaJaCadastradaException
 from excecoes.clinica_nao_encontrada_exception import ClinicaNaoEncontradaException
 from excecoes.horario_invalido_exception import HorarioInvalidoException
@@ -11,7 +12,7 @@ from excecoes.dado_invalido_exception import DadoInvalidoException
 class ControladorClinica:
     def __init__(self, controlador_sistema=None):
         self.__controlador_sistema = controlador_sistema
-        self.__clinicas: list[Clinica] = []
+        self.__clinica_dao = ClinicaDAO()
         self.__tela_clinica = TelaClinica()
 
     @property
@@ -20,7 +21,7 @@ class ControladorClinica:
 
     @property
     def clinicas(self) -> list[Clinica]:
-        return self.__clinicas
+        return list(self.__clinica_dao.get_all())
 
     @property
     def tela_clinica(self) -> TelaClinica:
@@ -40,10 +41,7 @@ class ControladorClinica:
         if not nome:
             return None
 
-        for clinica in self.__clinicas:
-            if clinica.nome.strip().lower() == nome.strip().lower():
-                return clinica
-        return None
+        return self.__clinica_dao.get(nome)
 
     def cadastrar_clinica(
         self,
@@ -63,7 +61,7 @@ class ControladorClinica:
             hora_abertura=hora_abertura,
             hora_fechamento=hora_fechamento,
         )
-        self.__clinicas.append(nova_clinica)
+        self.__clinica_dao.add(nova_clinica)
         self.__tela_clinica.mostrar_mensagem("Clínica cadastrada com sucesso!")
         return nova_clinica
 
@@ -83,13 +81,15 @@ class ControladorClinica:
         for profissional in list(clinica.profissionais):
             clinica.remover_profissional(profissional)
 
-        self.__clinicas.remove(clinica)
+        self.__clinica_dao.remove(clinica.nome)
         self.__tela_clinica.mostrar_mensagem(f"Clínica '{clinica.nome}' excluída com sucesso!")
 
     def alterar_clinica(self, nome: str, novos_dados: dict) -> None:
         clinica = self.buscar_clinica(nome)
         if clinica is None:
             raise ClinicaNaoEncontradaException(nome)
+
+        nome_antigo = clinica.nome
 
         novo_nome = novos_dados.get("nome")
         if novo_nome and novo_nome.strip().lower() != clinica.nome.strip().lower():
@@ -119,19 +119,29 @@ class ControladorClinica:
         elif novo_fechamento is not None:
             clinica.hora_fechamento = novo_fechamento
 
+        if nome_antigo.strip().lower() != clinica.nome.strip().lower():
+            self.__clinica_dao.remove(nome_antigo)
+            self.__clinica_dao.add(clinica)
+        else:
+            self.__clinica_dao.update(clinica)
+
         self.__tela_clinica.mostrar_mensagem("Clínica atualizada com sucesso!")
+
+    def atualizar_clinica(self, clinica: Clinica) -> None:
+        self.__clinica_dao.update(clinica)
 
     def listar_clinica(self) -> list[Clinica]:
         """
         Lista todas as clínicas cadastradas.
         Mantém o nome do diagrama (listar_clinica) e provê o plural como alias.
         """
-        if not self.__clinicas:
+        clinicas = self.clinicas
+        if not clinicas:
             self.__tela_clinica.mostrar_mensagem("Nenhuma clínica cadastrada no sistema.")
-            return self.__clinicas
+            return clinicas
 
         self.__tela_clinica.mostra_cabecalho_lista()
-        for clinica in self.__clinicas:
+        for clinica in clinicas:
             dados = {
                 "nome": clinica.nome,
                 "cidade": clinica.cidade,
@@ -143,7 +153,7 @@ class ControladorClinica:
             }
             self.__tela_clinica.mostra_clinica(dados)
 
-        return self.__clinicas
+        return clinicas
 
     def listar_clinicas(self) -> list[Clinica]:
         return self.listar_clinica()

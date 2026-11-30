@@ -1,5 +1,6 @@
 from entidade.tipo_atendimento import TipoAtendimento
 from limite.tela_tipo_atendimento import TelaTipoAtendimento
+from persistencia.tipo_atendimento_dao import TipoAtendimentoDAO
 from excecoes.tipo_atendimento_ja_cadastrado_exception import TipoAtendimentoJaCadastradoException
 from excecoes.tipo_atendimento_nao_encontrado_exception import TipoAtendimentoNaoEncontradoException
 from excecoes.dado_invalido_exception import DadoInvalidoException
@@ -8,7 +9,7 @@ from excecoes.dado_invalido_exception import DadoInvalidoException
 class ControladorTipoAtendimento:
     def __init__(self, controlador_sistema=None):
         self.__controlador_sistema = controlador_sistema
-        self.__tipos_atendimentos = []
+        self.__tipo_atendimento_dao = TipoAtendimentoDAO()
         self.__tela_tipo_atendimento = TelaTipoAtendimento()
 
     @property
@@ -17,7 +18,7 @@ class ControladorTipoAtendimento:
 
     @property
     def tipos_atendimentos(self):
-        return self.__tipos_atendimentos
+        return list(self.__tipo_atendimento_dao.get_all())
 
     @property
     def tela_tipo_atendimento(self):
@@ -29,17 +30,14 @@ class ControladorTipoAtendimento:
     def buscar_tipo_atendimento(self, nome_tipo: str):
         if not nome_tipo:
             return None
-        for tipo in self.__tipos_atendimentos:
-            if tipo.nome_tipo.lower() == nome_tipo.strip().lower():
-                return tipo
-        return None
+        return self.__tipo_atendimento_dao.get(nome_tipo)
 
     def cadastrar_tipo_atendimento(self, nome_tipo: str):
         if self.buscar_tipo_atendimento(nome_tipo) is not None:
             raise TipoAtendimentoJaCadastradoException(nome_tipo)
 
         novo_tipo = TipoAtendimento(nome_tipo)
-        self.__tipos_atendimentos.append(novo_tipo)
+        self.__tipo_atendimento_dao.add(novo_tipo)
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento cadastrado com sucesso!")
         return novo_tipo
 
@@ -48,7 +46,7 @@ class ControladorTipoAtendimento:
         if tipo is None:
             raise TipoAtendimentoNaoEncontradoException(nome_tipo)
 
-        self.__tipos_atendimentos.remove(tipo)
+        self.__tipo_atendimento_dao.remove(tipo.nome_tipo)
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento excluído com sucesso!")
 
     def alterar_tipo_atendimento(self, nome_tipo: str, novo_nome: str):
@@ -63,19 +61,28 @@ class ControladorTipoAtendimento:
         if outro is not None and outro != tipo:
             raise TipoAtendimentoJaCadastradoException(novo_nome)
 
+        nome_antigo = tipo.nome_tipo
         tipo.nome_tipo = novo_nome
+
+        if nome_antigo.strip().lower() != tipo.nome_tipo.strip().lower():
+            self.__tipo_atendimento_dao.remove(nome_antigo)
+            self.__tipo_atendimento_dao.add(tipo)
+        else:
+            self.__tipo_atendimento_dao.update(tipo)
+
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento alterado com sucesso!")
 
     def listar_tipos(self):
-        if not self.__tipos_atendimentos:
+        tipos = self.tipos_atendimentos
+        if not tipos:
             self.__tela_tipo_atendimento.mostrar_mensagem("Nenhum tipo de atendimento cadastrado no sistema.")
-            return self.__tipos_atendimentos
+            return tipos
 
         self.__tela_tipo_atendimento.mostra_cabecalho_lista()
-        for tipo in self.__tipos_atendimentos:
+        for tipo in tipos:
             self.__tela_tipo_atendimento.mostra_tipo_atendimento({"nome_tipo": tipo.nome_tipo})
 
-        return self.__tipos_atendimentos
+        return tipos
 
     listar_tipos_atendimento = listar_tipos
 

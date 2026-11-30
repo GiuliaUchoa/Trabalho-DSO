@@ -1,6 +1,7 @@
 from typing import Optional
 from entidade.paciente import Paciente
 from limite.tela_paciente import TelaPaciente
+from persistencia.paciente_dao import PacienteDAO
 from excecoes.paciente_ja_cadastrado import PacienteJaCadastradoException
 from excecoes.paciente_nao_encontrado import PacienteNaoEncontradoException
 
@@ -8,7 +9,7 @@ from excecoes.paciente_nao_encontrado import PacienteNaoEncontradoException
 class ControladorPaciente:
     def __init__(self, controlador_sistema=None):
         self.__controlador_sistema = controlador_sistema
-        self.__pacientes: list[Paciente] = []
+        self.__paciente_dao = PacienteDAO()
         self.__tela_paciente = TelaPaciente()
 
     @property
@@ -17,7 +18,7 @@ class ControladorPaciente:
 
     @property
     def pacientes(self) -> list[Paciente]:
-        return self.__pacientes
+        return list(self.__paciente_dao.get_all())
 
     @property
     def tela_paciente(self) -> TelaPaciente:
@@ -29,10 +30,7 @@ class ControladorPaciente:
     def buscar_paciente_por_cpf(self, cpf: str) -> Optional[Paciente]:
         if not cpf:
             return None
-        for paciente in self.__pacientes:
-            if paciente.cpf.strip() == str(cpf).strip():
-                return paciente
-        return None
+        return self.__paciente_dao.get(str(cpf))
 
     def buscar_paciente(self, cpf: Optional[str] = None) -> Optional[Paciente]:
         if cpf is None:
@@ -44,7 +42,7 @@ class ControladorPaciente:
             raise PacienteJaCadastradoException(cpf)
 
         novo_paciente = Paciente(nome, celular, cpf, data_nascimento)
-        self.__pacientes.append(novo_paciente)
+        self.__paciente_dao.add(novo_paciente)
         self.__tela_paciente.mostrar_mensagem("Paciente cadastrado com sucesso!")
         return novo_paciente
 
@@ -52,7 +50,7 @@ class ControladorPaciente:
         paciente = self.buscar_paciente_por_cpf(cpf)
         if paciente is None:
             raise PacienteNaoEncontradoException(cpf)
-        self.__pacientes.remove(paciente)
+        self.__paciente_dao.remove(paciente.cpf)
         self.__tela_paciente.mostrar_mensagem(f"Paciente com CPF '{cpf}' excluído com sucesso!")
 
     def alterar_paciente(self, cpf: str, dados: dict) -> None:
@@ -67,25 +65,27 @@ class ControladorPaciente:
         if dados.get("data_nascimento"):
             paciente.data_nascimento = dados["data_nascimento"]
 
+        self.__paciente_dao.update(paciente)
         self.__tela_paciente.mostrar_mensagem("Paciente atualizado com sucesso!")
 
     def listar_pacientes(self) -> list[Paciente]:
-        return self.__pacientes
+        return self.pacientes
 
     def listar_pacientes_tela(self) -> list[Paciente]:
-        if not self.__pacientes:
+        pacientes = self.pacientes
+        if not pacientes:
             self.__tela_paciente.mostrar_mensagem("Nenhum paciente cadastrado no sistema.")
-            return self.__pacientes
+            return pacientes
 
         self.__tela_paciente.mostra_cabecalho_lista()
-        for paciente in self.__pacientes:
+        for paciente in pacientes:
             self.__tela_paciente.mostra_paciente({
                 "nome": paciente.nome,
                 "cpf": paciente.cpf,
                 "celular": paciente.celular,
                 "data_nascimento": paciente.data_nascimento,
             })
-        return self.__pacientes
+        return pacientes
 
     # Fluxos de tela
     def __incluir_paciente_fluxo(self) -> None:

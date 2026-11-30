@@ -1,6 +1,7 @@
 from typing import Optional
 from entidade.profissional_saude import ProfissionalSaude
 from limite.tela_profissional import TelaProfissional
+from persistencia.profissional_dao import ProfissionalDAO
 from excecoes.profissional_ja_cadastrado_exception import (
     ProfissionalJaCadastradoException,
     RegistroJaCadastradoException,
@@ -13,7 +14,7 @@ from excecoes.dado_invalido_exception import DadoInvalidoException
 class ControladorProfissionais:
     def __init__(self, controlador_sistema=None):
         self.__controlador_sistema = controlador_sistema
-        self.__profissionais: list[ProfissionalSaude] = []
+        self.__profissional_dao = ProfissionalDAO()
         self.__tela_profissional = TelaProfissional()
 
     @property
@@ -22,7 +23,7 @@ class ControladorProfissionais:
 
     @property
     def profissionais(self) -> list[ProfissionalSaude]:
-        return self.__profissionais
+        return list(self.__profissional_dao.get_all())
 
     @property
     def tela_profissional(self) -> TelaProfissional:
@@ -34,15 +35,12 @@ class ControladorProfissionais:
     def buscar_profissional(self, registro_profissional: str) -> Optional[ProfissionalSaude]:
         if not registro_profissional:
             return None
-        for prof in self.__profissionais:
-            if prof.registro_profissional.strip().lower() == registro_profissional.strip().lower():
-                return prof
-        return None
+        return self.__profissional_dao.get(registro_profissional)
 
     def __buscar_por_cpf(self, cpf: str) -> Optional[ProfissionalSaude]:
         if not cpf:
             return None
-        for prof in self.__profissionais:
+        for prof in self.__profissional_dao.get_all():
             if prof.cpf.strip() == cpf.strip():
                 return prof
         return None
@@ -76,7 +74,7 @@ class ControladorProfissionais:
             especialidade=especialidade,
             registro_profissional=registro,
         )
-        self.__profissionais.append(novo_profissional)
+        self.__profissional_dao.add(novo_profissional)
         self.__tela_profissional.mostrar_mensagem("Profissional cadastrado com sucesso!")
         return novo_profissional
 
@@ -85,13 +83,15 @@ class ControladorProfissionais:
         if profissional is None:
             raise ProfissionalNaoEncontradoException(registro_profissional)
 
-        self.__profissionais.remove(profissional)
+        self.__profissional_dao.remove(profissional.registro_profissional)
         self.__tela_profissional.mostrar_mensagem("Profissional excluído com sucesso!")
 
     def alterar_profissional(self, registro_profissional: str, novos_dados: dict) -> None:
         profissional = self.buscar_profissional(registro_profissional)
         if profissional is None:
             raise ProfissionalNaoEncontradoException(registro_profissional)
+
+        registro_antigo = profissional.registro_profissional
 
         novo_registro = novos_dados.get("registro") or novos_dados.get("registro_profissional")
         if novo_registro and novo_registro.strip().lower() != profissional.registro_profissional.strip().lower():
@@ -114,17 +114,24 @@ class ControladorProfissionais:
         if "especialidade" in novos_dados and novos_dados["especialidade"]:
             profissional.especialidade = novos_dados["especialidade"]
 
+        if registro_antigo.strip().lower() != profissional.registro_profissional.strip().lower():
+            self.__profissional_dao.remove(registro_antigo)
+            self.__profissional_dao.add(profissional)
+        else:
+            self.__profissional_dao.update(profissional)
+
         self.__tela_profissional.mostrar_mensagem("Profissional alterado com sucesso!")
 
     atualizar_profissional = alterar_profissional
 
     def listar_profissionais(self) -> list[ProfissionalSaude]:
-        if not self.__profissionais:
+        profissionais = self.profissionais
+        if not profissionais:
             self.__tela_profissional.mostrar_mensagem("Nenhum profissional cadastrado no sistema.")
-            return self.__profissionais
+            return profissionais
 
         self.__tela_profissional.mostra_cabecalho_lista()
-        for prof in self.__profissionais:
+        for prof in profissionais:
             dados = {
                 "nome": prof.nome,
                 "cpf": prof.cpf,
@@ -134,7 +141,7 @@ class ControladorProfissionais:
             }
             self.__tela_profissional.mostra_profissional(dados)
 
-        return self.__profissionais
+        return profissionais
 
     # Fluxos de interação com a tela
     def __incluir_profissional_fluxo(self) -> None:
