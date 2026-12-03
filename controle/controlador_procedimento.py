@@ -69,22 +69,32 @@ class ControladorProcedimento:
             raise ProcedimentoNaoEncontradoException(nome)
 
         nome_antigo = procedimento.nome
+        descricao_antiga = procedimento.descricao
+        custo_antigo = procedimento.custo
+        profissional_antigo = procedimento.profissional_responsavel
 
-        if "nome" in novos_dados and novos_dados["nome"]:
-            novo_nome = novos_dados["nome"]
-            outro = self.buscar_procedimento(novo_nome)
-            if outro is not None and outro != procedimento:
-                raise ProcedimentoJaCadastradoException(novo_nome)
-            procedimento.nome = novo_nome
+        try:
+            if "nome" in novos_dados and novos_dados["nome"]:
+                novo_nome = novos_dados["nome"]
+                outro = self.buscar_procedimento(novo_nome)
+                if outro is not None and outro != procedimento:
+                    raise ProcedimentoJaCadastradoException(novo_nome)
+                procedimento.nome = novo_nome
 
-        if "descricao" in novos_dados and novos_dados["descricao"]:
-            procedimento.descricao = novos_dados["descricao"]
+            if "descricao" in novos_dados and novos_dados["descricao"]:
+                procedimento.descricao = novos_dados["descricao"]
 
-        if "custo" in novos_dados and novos_dados["custo"] is not None:
-            procedimento.custo = novos_dados["custo"]
+            if "custo" in novos_dados and novos_dados["custo"] is not None:
+                procedimento.custo = novos_dados["custo"]
 
-        if "profissional_responsavel" in novos_dados and novos_dados["profissional_responsavel"] is not None:
-            procedimento.profissional_responsavel = novos_dados["profissional_responsavel"]
+            if "profissional_responsavel" in novos_dados and novos_dados["profissional_responsavel"] is not None:
+                procedimento.profissional_responsavel = novos_dados["profissional_responsavel"]
+        except Exception:
+            procedimento.nome = nome_antigo
+            procedimento.descricao = descricao_antiga
+            procedimento.custo = custo_antigo
+            procedimento.profissional_responsavel = profissional_antigo
+            raise
 
         if nome_antigo.strip().lower() != procedimento.nome.strip().lower():
             self.__procedimento_dao.remover(nome_antigo)
@@ -93,6 +103,16 @@ class ControladorProcedimento:
             self.__procedimento_dao.atualizar(procedimento)
 
         self.__tela_procedimento.mostrar_mensagem("Procedimento alterado com sucesso!")
+
+    def sincronizar_profissional(self, registro_antigo: str, profissional) -> None:
+        if not registro_antigo or profissional is None:
+            return
+        alvo = registro_antigo.strip().lower()
+        for proc in self.procedimentos:
+            resp = proc.profissional_responsavel
+            if hasattr(resp, "registro_profissional") and resp.registro_profissional.strip().lower() == alvo:
+                proc.profissional_responsavel = profissional
+                self.__procedimento_dao.atualizar(proc)
 
     def listar_procedimentos(self):
         procedimentos = self.procedimentos

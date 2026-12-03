@@ -15,7 +15,7 @@ class DAO(ABC):
 
         try:
             self.__carregar()
-        except (FileNotFoundError, EOFError):
+        except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             self.__salvar()
 
     def __salvar(self) -> None:

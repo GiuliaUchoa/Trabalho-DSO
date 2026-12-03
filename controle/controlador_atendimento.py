@@ -127,8 +127,15 @@ class ControladorAtendimento:
         if atendimento is None:
             raise AtendimentoNaoEncontradoException(id_atendimento)
 
-        if self.__controlador_clinica is not None and hasattr(atendimento.clinica, "nome"):
-            clinica_atual = self.__controlador_clinica.buscar_clinica(atendimento.clinica.nome)
+        if self.__controlador_clinica is not None:
+            clinica_atual = None
+            if hasattr(atendimento.clinica, "nome"):
+                clinica_atual = self.__controlador_clinica.buscar_clinica(atendimento.clinica.nome)
+            if clinica_atual is None:
+                for cli in self.__controlador_clinica.clinicas:
+                    if any(a.id_atendimento == id_atendimento for a in cli.atendimentos):
+                        clinica_atual = cli
+                        break
             if clinica_atual is not None:
                 for atend_cli in list(clinica_atual.atendimentos):
                     if atend_cli.id_atendimento == id_atendimento:
@@ -145,20 +152,103 @@ class ControladorAtendimento:
         if atendimento is None:
             raise AtendimentoNaoEncontradoException(id_atendimento)
 
-        if "data" in novos_dados and novos_dados["data"]:
-            atendimento.data = novos_dados["data"]
+        data_antiga = atendimento.data
+        inicio_antigo = atendimento.horario_inicio
+        fim_antigo = atendimento.horario_fim
+        valor_antigo = atendimento.valor_total
 
-        novo_inicio = novos_dados.get("horario_inicio")
-        novo_fim = novos_dados.get("horario_fim")
-        if novo_inicio is not None and novo_fim is not None:
-            atendimento.horario_inicio = novo_inicio
-            atendimento.horario_fim = novo_fim
+        try:
+            if "data" in novos_dados and novos_dados["data"]:
+                atendimento.data = novos_dados["data"]
 
-        if "valor_total" in novos_dados and novos_dados["valor_total"] is not None:
-            atendimento.valor_total = novos_dados["valor_total"]
+            novo_inicio = novos_dados.get("horario_inicio")
+            novo_fim = novos_dados.get("horario_fim")
+            if novo_inicio is not None and novo_fim is not None:
+                if not isinstance(novo_inicio, time) or not isinstance(novo_fim, time):
+                    raise DadoInvalidoException("horarios", "devem ser do tipo datetime.time")
+                if novo_inicio >= novo_fim:
+                    raise DadoInvalidoException("horarios", "horário de início deve ser anterior ao horário de fim")
+                if novo_inicio < atendimento.horario_fim:
+                    atendimento.horario_inicio = novo_inicio
+                    atendimento.horario_fim = novo_fim
+                else:
+                    atendimento.horario_fim = novo_fim
+                    atendimento.horario_inicio = novo_inicio
+
+            if "valor_total" in novos_dados and novos_dados["valor_total"] is not None:
+                atendimento.valor_total = novos_dados["valor_total"]
+        except Exception:
+            atendimento.data = data_antiga
+            if inicio_antigo < atendimento.horario_fim:
+                atendimento.horario_inicio = inicio_antigo
+                atendimento.horario_fim = fim_antigo
+            else:
+                atendimento.horario_fim = fim_antigo
+                atendimento.horario_inicio = inicio_antigo
+            atendimento.valor_total = valor_antigo
+            raise
 
         self.__atendimento_dao.atualizar(atendimento)
         self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atendimento} atualizado com sucesso!")
+
+    def sincronizar_referencias(
+        self,
+        clinica=None,
+        nome_clinica_antigo: Optional[str] = None,
+        paciente=None,
+        profissional=None,
+        registro_profissional_antigo: Optional[str] = None,
+        tipo_atendimento=None,
+        nome_tipo_antigo: Optional[str] = None,
+    ) -> None:
+        clinica_atualizada = False
+        for atend in self.atendimentos:
+            alterado = False
+
+            if clinica is not None and nome_clinica_antigo:
+                if hasattr(atend.clinica, "nome") and atend.clinica.nome.strip().lower() == nome_clinica_antigo.strip().lower():
+                    try:
+                        atend.clinica = clinica
+                    except HorarioForaFuncionamentoException:
+                        atend.clinica.nome = clinica.nome
+                        atend.clinica.cidade = clinica.cidade
+                        atend.clinica.descricao = clinica.descricao
+                    alterado = True
+                    clinica_atualizada = True
+
+            if paciente is not None and hasattr(atend.paciente, "cpf"):
+                if atend.paciente.cpf.strip() == paciente.cpf.strip():
+                    try:
+                        atend.paciente = paciente
+                    except PacienteMenorIdadeException:
+                        atend.paciente.nome = paciente.nome
+                        atend.paciente.celular = paciente.celular
+                    for pag in atend.pagamentos:
+                        if hasattr(pag, "paciente") and hasattr(pag.paciente, "cpf") and pag.paciente.cpf.strip() == paciente.cpf.strip():
+                            pag.paciente = paciente
+                    alterado = True
+
+            if profissional is not None and registro_profissional_antigo:
+                alvo_reg = registro_profissional_antigo.strip().lower()
+                if hasattr(atend.profissional, "registro_profissional") and atend.profissional.registro_profissional.strip().lower() == alvo_reg:
+                    atend.profissional = profissional
+                    alterado = True
+                for proc in atend.procedimentos:
+                    resp = getattr(proc, "profissional_responsavel", None)
+                    if hasattr(resp, "registro_profissional") and resp.registro_profissional.strip().lower() == alvo_reg:
+                        proc.profissional_responsavel = profissional
+                        alterado = True
+
+            if tipo_atendimento is not None and nome_tipo_antigo:
+                if hasattr(atend.tipo_atendimento, "nome_tipo") and atend.tipo_atendimento.nome_tipo.strip().lower() == nome_tipo_antigo.strip().lower():
+                    atend.tipo_atendimento = tipo_atendimento
+                    alterado = True
+
+            if alterado:
+                self.__atendimento_dao.atualizar(atend)
+
+        if clinica_atualizada and self.__controlador_clinica is not None and hasattr(self.__controlador_clinica, "atualizar_clinica"):
+            self.__controlador_clinica.atualizar_clinica(clinica)
 
     def listar_atendimentos(self) -> list[Atendimento]:
         return self.atendimentos

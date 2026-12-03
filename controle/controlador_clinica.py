@@ -90,40 +90,66 @@ class ControladorClinica:
             raise ClinicaNaoEncontradaException(nome)
 
         nome_antigo = clinica.nome
+        cidade_antiga = clinica.cidade
+        descricao_antiga = clinica.descricao
+        abertura_antiga = clinica.hora_abertura
+        fechamento_antigo = clinica.hora_fechamento
 
-        novo_nome = novos_dados.get("nome")
-        if novo_nome and novo_nome.strip().lower() != clinica.nome.strip().lower():
-            if self.buscar_clinica(novo_nome) is not None:
-                raise ClinicaJaCadastradaException(novo_nome)
-            clinica.nome = novo_nome
+        try:
+            novo_nome = novos_dados.get("nome")
+            if novo_nome and novo_nome.strip().lower() != clinica.nome.strip().lower():
+                if self.buscar_clinica(novo_nome) is not None:
+                    raise ClinicaJaCadastradaException(novo_nome)
+                clinica.nome = novo_nome
 
-        if "cidade" in novos_dados and novos_dados["cidade"]:
-            clinica.cidade = novos_dados["cidade"]
+            if "cidade" in novos_dados and novos_dados["cidade"]:
+                clinica.cidade = novos_dados["cidade"]
 
-        if "descricao" in novos_dados and novos_dados["descricao"] is not None:
-            clinica.descricao = novos_dados["descricao"]
+            if "descricao" in novos_dados and novos_dados["descricao"] is not None:
+                clinica.descricao = novos_dados["descricao"]
 
-        nova_abertura = novos_dados.get("hora_abertura")
-        novo_fechamento = novos_dados.get("hora_fechamento")
+            nova_abertura = novos_dados.get("hora_abertura")
+            novo_fechamento = novos_dados.get("hora_fechamento")
 
-        # Se ambos os horários foram alterados juntos
-        if nova_abertura is not None and novo_fechamento is not None:
-            if nova_abertura >= novo_fechamento:
-                raise HorarioInvalidoException("A nova hora de abertura deve ser anterior ao novo fechamento.")
-            # Atribui temporariamente ou valida
-            clinica.hora_fechamento = time(23, 59, 59)
-            clinica.hora_abertura = nova_abertura
-            clinica.hora_fechamento = novo_fechamento
-        elif nova_abertura is not None:
-            clinica.hora_abertura = nova_abertura
-        elif novo_fechamento is not None:
-            clinica.hora_fechamento = novo_fechamento
+            # Se ambos os horários foram alterados juntos
+            if nova_abertura is not None and novo_fechamento is not None:
+                if not isinstance(nova_abertura, time) or not isinstance(novo_fechamento, time):
+                    raise HorarioInvalidoException("Os horários de abertura e fechamento devem ser do tipo datetime.time.")
+                if nova_abertura >= novo_fechamento:
+                    raise HorarioInvalidoException("A nova hora de abertura deve ser anterior ao novo fechamento.")
+                if nova_abertura < clinica.hora_fechamento:
+                    clinica.hora_abertura = nova_abertura
+                    clinica.hora_fechamento = novo_fechamento
+                else:
+                    clinica.hora_fechamento = novo_fechamento
+                    clinica.hora_abertura = nova_abertura
+            elif nova_abertura is not None:
+                clinica.hora_abertura = nova_abertura
+            elif novo_fechamento is not None:
+                clinica.hora_fechamento = novo_fechamento
+        except Exception:
+            clinica.nome = nome_antigo
+            clinica.cidade = cidade_antiga
+            clinica.descricao = descricao_antiga
+            if abertura_antiga < clinica.hora_fechamento:
+                clinica.hora_abertura = abertura_antiga
+                clinica.hora_fechamento = fechamento_antigo
+            else:
+                clinica.hora_fechamento = fechamento_antigo
+                clinica.hora_abertura = abertura_antiga
+            raise
 
         if nome_antigo.strip().lower() != clinica.nome.strip().lower():
             self.__clinica_dao.remover(nome_antigo)
             self.__clinica_dao.adicionar(clinica)
         else:
             self.__clinica_dao.atualizar(clinica)
+
+        if self.__controlador_sistema is not None and hasattr(self.__controlador_sistema, "controlador_atendimento"):
+            self.__controlador_sistema.controlador_atendimento.sincronizar_referencias(
+                clinica=clinica,
+                nome_clinica_antigo=nome_antigo,
+            )
 
         self.__tela_clinica.mostrar_mensagem("Clínica atualizada com sucesso!")
 

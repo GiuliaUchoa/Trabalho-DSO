@@ -70,6 +70,12 @@ class ControladorTipoAtendimento:
         else:
             self.__tipo_atendimento_dao.atualizar(tipo)
 
+        if self.__controlador_sistema is not None and hasattr(self.__controlador_sistema, "controlador_atendimento"):
+            self.__controlador_sistema.controlador_atendimento.sincronizar_referencias(
+                tipo_atendimento=tipo,
+                nome_tipo_antigo=nome_antigo,
+            )
+
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento alterado com sucesso!")
 
     def listar_tipos(self):

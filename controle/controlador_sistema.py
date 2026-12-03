@@ -10,11 +10,14 @@ from controle.controlador_relatorios import ControladorRelatorios
 
 class ControladorSistema:
     def __init__(self):
-        self.__controlador_clinica = ControladorClinica()
-        self.__controlador_paciente = ControladorPaciente()
-        self.__controlador_profissionais = ControladorProfissionais()
-        self.__controlador_procedimento = ControladorProcedimento(controlador_profissionais=self.__controlador_profissionais)
-        self.__controlador_tipo_atendimento = ControladorTipoAtendimento()
+        self.__controlador_clinica = ControladorClinica(controlador_sistema=self)
+        self.__controlador_paciente = ControladorPaciente(controlador_sistema=self)
+        self.__controlador_profissionais = ControladorProfissionais(controlador_sistema=self)
+        self.__controlador_procedimento = ControladorProcedimento(
+            controlador_profissionais=self.__controlador_profissionais,
+            controlador_sistema=self,
+        )
+        self.__controlador_tipo_atendimento = ControladorTipoAtendimento(controlador_sistema=self)
         self.__controlador_atendimento = ControladorAtendimento(controlador_clinica=self.__controlador_clinica,controlador_paciente=self.__controlador_paciente,
             controlador_profissionais=self.__controlador_profissionais,
             controlador_tipo_atendimento=self.__controlador_tipo_atendimento,

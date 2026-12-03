@@ -110,6 +110,12 @@ class Clinica:
             self.__profissionais.remove(profissional)
 
     def adicionar_atendimento(self, atendimento) -> None:
+        atend_id = getattr(atendimento, "id_atendimento", None)
+        if atend_id is not None:
+            for idx, existente in enumerate(self.__atendimentos):
+                if getattr(existente, "id_atendimento", None) == atend_id:
+                    self.__atendimentos[idx] = atendimento
+                    return
         if atendimento not in self.__atendimentos:
             self.__atendimentos.append(atendimento)
 

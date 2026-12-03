@@ -58,14 +58,26 @@ class ControladorPaciente:
         if paciente is None:
             raise PacienteNaoEncontradoException(cpf)
 
-        if dados.get("nome"):
-            paciente.nome = dados["nome"]
-        if dados.get("celular"):
-            paciente.celular = dados["celular"]
-        if dados.get("data_nascimento"):
-            paciente.data_nascimento = dados["data_nascimento"]
+        nome_antigo = paciente.nome
+        celular_antigo = paciente.celular
+        data_nasc_antiga = paciente.data_nascimento
+
+        try:
+            if dados.get("nome"):
+                paciente.nome = dados["nome"]
+            if dados.get("celular"):
+                paciente.celular = dados["celular"]
+            if dados.get("data_nascimento"):
+                paciente.data_nascimento = dados["data_nascimento"]
+        except Exception:
+            paciente.nome = nome_antigo
+            paciente.celular = celular_antigo
+            paciente.data_nascimento = data_nasc_antiga
+            raise
 
         self.__paciente_dao.atualizar(paciente)
+        if self.__controlador_sistema is not None and hasattr(self.__controlador_sistema, "controlador_atendimento"):
+            self.__controlador_sistema.controlador_atendimento.sincronizar_referencias(paciente=paciente)
         self.__tela_paciente.mostrar_mensagem("Paciente atualizado com sucesso!")
 
     def listar_pacientes(self) -> list[Paciente]:

@@ -92,33 +92,57 @@ class ControladorProfissionais:
             raise ProfissionalNaoEncontradoException(registro_profissional)
 
         registro_antigo = profissional.registro_profissional
+        cpf_antigo = profissional.cpf
+        nome_antigo = profissional.nome
+        celular_antigo = profissional.celular
+        especialidade_antiga = profissional.especialidade
 
-        novo_registro = novos_dados.get("registro") or novos_dados.get("registro_profissional")
-        if novo_registro and novo_registro.strip().lower() != profissional.registro_profissional.strip().lower():
-            outro_prof = self.buscar_profissional(novo_registro)
-            if outro_prof is not None and outro_prof != profissional:
-                raise RegistroJaCadastradoException(novo_registro)
-            profissional.registro_profissional = novo_registro
+        try:
+            novo_registro = novos_dados.get("registro") or novos_dados.get("registro_profissional")
+            if novo_registro and novo_registro.strip().lower() != profissional.registro_profissional.strip().lower():
+                outro_prof = self.buscar_profissional(novo_registro)
+                if outro_prof is not None and outro_prof != profissional:
+                    raise RegistroJaCadastradoException(novo_registro)
+                profissional.registro_profissional = novo_registro
 
-        novo_cpf = novos_dados.get("cpf")
-        if novo_cpf and novo_cpf.strip() != profissional.cpf.strip():
-            outro_prof = self.__buscar_por_cpf(novo_cpf)
-            if outro_prof is not None and outro_prof != profissional:
-                raise CpfJaCadastradoException(novo_cpf)
-            profissional.cpf = novo_cpf
+            novo_cpf = novos_dados.get("cpf")
+            if novo_cpf and novo_cpf.strip() != profissional.cpf.strip():
+                outro_prof = self.__buscar_por_cpf(novo_cpf)
+                if outro_prof is not None and outro_prof != profissional:
+                    raise CpfJaCadastradoException(novo_cpf)
+                profissional.cpf = novo_cpf
 
-        if "nome" in novos_dados and novos_dados["nome"]:
-            profissional.nome = novos_dados["nome"]
-        if "celular" in novos_dados and novos_dados["celular"]:
-            profissional.celular = novos_dados["celular"]
-        if "especialidade" in novos_dados and novos_dados["especialidade"]:
-            profissional.especialidade = novos_dados["especialidade"]
+            if "nome" in novos_dados and novos_dados["nome"]:
+                profissional.nome = novos_dados["nome"]
+            if "celular" in novos_dados and novos_dados["celular"]:
+                profissional.celular = novos_dados["celular"]
+            if "especialidade" in novos_dados and novos_dados["especialidade"]:
+                profissional.especialidade = novos_dados["especialidade"]
+        except Exception:
+            profissional.registro_profissional = registro_antigo
+            profissional.cpf = cpf_antigo
+            profissional.nome = nome_antigo
+            profissional.celular = celular_antigo
+            profissional.especialidade = especialidade_antiga
+            raise
 
         if registro_antigo.strip().lower() != profissional.registro_profissional.strip().lower():
             self.__profissional_dao.remover(registro_antigo)
             self.__profissional_dao.adicionar(profissional)
         else:
             self.__profissional_dao.atualizar(profissional)
+
+        if self.__controlador_sistema is not None:
+            if hasattr(self.__controlador_sistema, "controlador_procedimento"):
+                self.__controlador_sistema.controlador_procedimento.sincronizar_profissional(
+                    registro_antigo,
+                    profissional,
+                )
+            if hasattr(self.__controlador_sistema, "controlador_atendimento"):
+                self.__controlador_sistema.controlador_atendimento.sincronizar_referencias(
+                    profissional=profissional,
+                    registro_profissional_antigo=registro_antigo,
+                )
 
         self.__tela_profissional.mostrar_mensagem("Profissional alterado com sucesso!")
 
