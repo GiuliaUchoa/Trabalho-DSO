@@ -18,7 +18,7 @@ class ControladorTipoAtendimento:
 
     @property
     def tipos_atendimentos(self):
-        return list(self.__tipo_atendimento_dao.get_all())
+        return list(self.__tipo_atendimento_dao.listar_todos())
 
     @property
     def tela_tipo_atendimento(self):
@@ -30,14 +30,14 @@ class ControladorTipoAtendimento:
     def buscar_tipo_atendimento(self, nome_tipo: str):
         if not nome_tipo:
             return None
-        return self.__tipo_atendimento_dao.get(nome_tipo)
+        return self.__tipo_atendimento_dao.buscar(nome_tipo)
 
     def cadastrar_tipo_atendimento(self, nome_tipo: str):
         if self.buscar_tipo_atendimento(nome_tipo) is not None:
             raise TipoAtendimentoJaCadastradoException(nome_tipo)
 
         novo_tipo = TipoAtendimento(nome_tipo)
-        self.__tipo_atendimento_dao.add(novo_tipo)
+        self.__tipo_atendimento_dao.adicionar(novo_tipo)
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento cadastrado com sucesso!")
         return novo_tipo
 
@@ -46,7 +46,7 @@ class ControladorTipoAtendimento:
         if tipo is None:
             raise TipoAtendimentoNaoEncontradoException(nome_tipo)
 
-        self.__tipo_atendimento_dao.remove(tipo.nome_tipo)
+        self.__tipo_atendimento_dao.remover(tipo.nome_tipo)
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento excluído com sucesso!")
 
     def alterar_tipo_atendimento(self, nome_tipo: str, novo_nome: str):
@@ -65,10 +65,10 @@ class ControladorTipoAtendimento:
         tipo.nome_tipo = novo_nome
 
         if nome_antigo.strip().lower() != tipo.nome_tipo.strip().lower():
-            self.__tipo_atendimento_dao.remove(nome_antigo)
-            self.__tipo_atendimento_dao.add(tipo)
+            self.__tipo_atendimento_dao.remover(nome_antigo)
+            self.__tipo_atendimento_dao.adicionar(tipo)
         else:
-            self.__tipo_atendimento_dao.update(tipo)
+            self.__tipo_atendimento_dao.atualizar(tipo)
 
         self.__tela_tipo_atendimento.mostrar_mensagem("Tipo de atendimento alterado com sucesso!")
 

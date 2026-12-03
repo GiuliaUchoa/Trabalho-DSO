@@ -32,7 +32,7 @@ class ControladorProcedimento:
 
     @property
     def procedimentos(self):
-        return list(self.__procedimento_dao.get_all())
+        return list(self.__procedimento_dao.listar_todos())
 
     @property
     def tela_procedimento(self):
@@ -44,14 +44,14 @@ class ControladorProcedimento:
     def buscar_procedimento(self, nome: str):
         if not nome:
             return None
-        return self.__procedimento_dao.get(nome)
+        return self.__procedimento_dao.buscar(nome)
 
     def cadastrar_procedimento(self, nome: str, descricao: str, custo: float, profissional_responsavel):
         if self.buscar_procedimento(nome) is not None:
             raise ProcedimentoJaCadastradoException(nome)
 
         novo_procedimento = Procedimento(nome, descricao, custo, profissional_responsavel)
-        self.__procedimento_dao.add(novo_procedimento)
+        self.__procedimento_dao.adicionar(novo_procedimento)
         self.__tela_procedimento.mostrar_mensagem("Procedimento cadastrado com sucesso!")
         return novo_procedimento
 
@@ -60,7 +60,7 @@ class ControladorProcedimento:
         if procedimento is None:
             raise ProcedimentoNaoEncontradoException(nome)
 
-        self.__procedimento_dao.remove(procedimento.nome)
+        self.__procedimento_dao.remover(procedimento.nome)
         self.__tela_procedimento.mostrar_mensagem("Procedimento excluído com sucesso!")
 
     def alterar_procedimento(self, nome: str, novos_dados: dict):
@@ -87,10 +87,10 @@ class ControladorProcedimento:
             procedimento.profissional_responsavel = novos_dados["profissional_responsavel"]
 
         if nome_antigo.strip().lower() != procedimento.nome.strip().lower():
-            self.__procedimento_dao.remove(nome_antigo)
-            self.__procedimento_dao.add(procedimento)
+            self.__procedimento_dao.remover(nome_antigo)
+            self.__procedimento_dao.adicionar(procedimento)
         else:
-            self.__procedimento_dao.update(procedimento)
+            self.__procedimento_dao.atualizar(procedimento)
 
         self.__tela_procedimento.mostrar_mensagem("Procedimento alterado com sucesso!")
 

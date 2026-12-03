@@ -23,7 +23,7 @@ class ControladorProfissionais:
 
     @property
     def profissionais(self) -> list[ProfissionalSaude]:
-        return list(self.__profissional_dao.get_all())
+        return list(self.__profissional_dao.listar_todos())
 
     @property
     def tela_profissional(self) -> TelaProfissional:
@@ -35,12 +35,12 @@ class ControladorProfissionais:
     def buscar_profissional(self, registro_profissional: str) -> Optional[ProfissionalSaude]:
         if not registro_profissional:
             return None
-        return self.__profissional_dao.get(registro_profissional)
+        return self.__profissional_dao.buscar(registro_profissional)
 
     def __buscar_por_cpf(self, cpf: str) -> Optional[ProfissionalSaude]:
         if not cpf:
             return None
-        for prof in self.__profissional_dao.get_all():
+        for prof in self.__profissional_dao.listar_todos():
             if prof.cpf.strip() == cpf.strip():
                 return prof
         return None
@@ -74,7 +74,7 @@ class ControladorProfissionais:
             especialidade=especialidade,
             registro_profissional=registro,
         )
-        self.__profissional_dao.add(novo_profissional)
+        self.__profissional_dao.adicionar(novo_profissional)
         self.__tela_profissional.mostrar_mensagem("Profissional cadastrado com sucesso!")
         return novo_profissional
 
@@ -83,7 +83,7 @@ class ControladorProfissionais:
         if profissional is None:
             raise ProfissionalNaoEncontradoException(registro_profissional)
 
-        self.__profissional_dao.remove(profissional.registro_profissional)
+        self.__profissional_dao.remover(profissional.registro_profissional)
         self.__tela_profissional.mostrar_mensagem("Profissional excluído com sucesso!")
 
     def alterar_profissional(self, registro_profissional: str, novos_dados: dict) -> None:
@@ -115,10 +115,10 @@ class ControladorProfissionais:
             profissional.especialidade = novos_dados["especialidade"]
 
         if registro_antigo.strip().lower() != profissional.registro_profissional.strip().lower():
-            self.__profissional_dao.remove(registro_antigo)
-            self.__profissional_dao.add(profissional)
+            self.__profissional_dao.remover(registro_antigo)
+            self.__profissional_dao.adicionar(profissional)
         else:
-            self.__profissional_dao.update(profissional)
+            self.__profissional_dao.atualizar(profissional)
 
         self.__tela_profissional.mostrar_mensagem("Profissional alterado com sucesso!")
 

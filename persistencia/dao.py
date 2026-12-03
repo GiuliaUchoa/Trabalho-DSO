@@ -5,51 +5,51 @@ import pickle
 
 class DAO(ABC):
     @abstractmethod
-    def __init__(self, datasource: str = ""):
-        self.__datasource = datasource
-        self.__cache = {}
+    def __init__(self, caminho_arquivo: str = ""):
+        self.__caminho_arquivo = caminho_arquivo
+        self.__dados = {}
 
-        diretorio = os.path.dirname(self.__datasource)
+        diretorio = os.path.dirname(self.__caminho_arquivo)
         if diretorio:
             os.makedirs(diretorio, exist_ok=True)
 
         try:
-            self.__load()
+            self.__carregar()
         except (FileNotFoundError, EOFError):
-            self.__dump()
+            self.__salvar()
 
-    def __dump(self) -> None:
-        with open(self.__datasource, "wb") as arquivo:
-            pickle.dump(self.__cache, arquivo)
+    def __salvar(self) -> None:
+        with open(self.__caminho_arquivo, "wb") as arquivo:
+            pickle.dump(self.__dados, arquivo)
 
-    def __load(self) -> None:
-        with open(self.__datasource, "rb") as arquivo:
-            self.__cache = pickle.load(arquivo)
+    def __carregar(self) -> None:
+        with open(self.__caminho_arquivo, "rb") as arquivo:
+            self.__dados = pickle.load(arquivo)
 
-    def add(self, key, obj) -> None:
-        self.__cache[key] = obj
-        self.__dump()
+    def adicionar(self, chave, objeto) -> None:
+        self.__dados[chave] = objeto
+        self.__salvar()
 
-    def update(self, key, obj) -> None:
+    def atualizar(self, chave, objeto) -> None:
         try:
-            _ = self.__cache[key]
-            self.__cache[key] = obj
-            self.__dump()
+            _ = self.__dados[chave]
+            self.__dados[chave] = objeto
+            self.__salvar()
         except KeyError:
             pass
 
-    def get(self, key):
+    def buscar(self, chave):
         try:
-            return self.__cache[key]
+            return self.__dados[chave]
         except KeyError:
             pass
 
-    def remove(self, key) -> None:
+    def remover(self, chave) -> None:
         try:
-            self.__cache.pop(key)
-            self.__dump()
+            self.__dados.pop(chave)
+            self.__salvar()
         except KeyError:
             pass
 
-    def get_all(self):
-        return self.__cache.values()
+    def listar_todos(self):
+        return self.__dados.values()

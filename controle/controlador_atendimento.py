@@ -41,14 +41,14 @@ class ControladorAtendimento:
 
     def __calcular_proximo_id(self) -> int:
         maior_id = 0
-        for atend in self.__atendimento_dao.get_all():
+        for atend in self.__atendimento_dao.listar_todos():
             if atend.id_atendimento is not None and atend.id_atendimento > maior_id:
                 maior_id = atend.id_atendimento
         return maior_id + 1
 
     @property
     def atendimentos(self) -> list[Atendimento]:
-        return list(self.__atendimento_dao.get_all())
+        return list(self.__atendimento_dao.listar_todos())
 
     @property
     def tela_atendimento(self) -> TelaAtendimento:
@@ -58,7 +58,7 @@ class ControladorAtendimento:
         pass
 
     def buscar_atendimento_por_id(self, id_atendimento: int) -> Optional[Atendimento]:
-        return self.__atendimento_dao.get(id_atendimento)
+        return self.__atendimento_dao.buscar(id_atendimento)
 
     def buscar_atendimento(self, id_atendimento: Optional[int] = None) -> Optional[Atendimento]:
         if id_atendimento is None:
@@ -114,7 +114,7 @@ class ControladorAtendimento:
             id_atendimento=self.__contador_id,
         )
         self.__contador_id += 1
-        self.__atendimento_dao.add(novo_atendimento)
+        self.__atendimento_dao.adicionar(novo_atendimento)
         if self.__controlador_clinica is not None and hasattr(self.__controlador_clinica, "atualizar_clinica"):
             self.__controlador_clinica.atualizar_clinica(clinica)
         self.__tela_atendimento.mostrar_mensagem(
@@ -137,7 +137,7 @@ class ControladorAtendimento:
         elif hasattr(atendimento.clinica, "remover_atendimento"):
             atendimento.clinica.remover_atendimento(atendimento)
 
-        self.__atendimento_dao.remove(id_atendimento)
+        self.__atendimento_dao.remover(id_atendimento)
         self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atendimento} cancelado/excluído com sucesso!")
 
     def alterar_atendimento(self, id_atendimento: int, novos_dados: dict) -> None:
@@ -157,7 +157,7 @@ class ControladorAtendimento:
         if "valor_total" in novos_dados and novos_dados["valor_total"] is not None:
             atendimento.valor_total = novos_dados["valor_total"]
 
-        self.__atendimento_dao.update(atendimento)
+        self.__atendimento_dao.atualizar(atendimento)
         self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atendimento} atualizado com sucesso!")
 
     def listar_atendimentos(self) -> list[Atendimento]:
@@ -175,7 +175,7 @@ class ControladorAtendimento:
             raise ProcedimentoNaoEncontradoException(nome_procedimento)
 
         atendimento.adicionar_procedimento(procedimento)
-        self.__atendimento_dao.update(atendimento)
+        self.__atendimento_dao.atualizar(atendimento)
         self.__tela_atendimento.mostrar_mensagem(
             f"Procedimento '{procedimento.nome}' (R$ {procedimento.custo:.2f}) registrado com sucesso no Atendimento #{id_atendimento}!"
         )
@@ -228,7 +228,7 @@ class ControladorAtendimento:
             raise PagamentoInvalidoException("Modalidade de pagamento inválida.")
 
         atendimento.adicionar_pagamento(pagamento)
-        self.__atendimento_dao.update(atendimento)
+        self.__atendimento_dao.atualizar(atendimento)
         self.__tela_atendimento.mostrar_mensagem(
             f"Pagamento de R$ {valor_pago:.2f} registrado com sucesso! Saldo restante: R$ {atendimento.calcular_valor_a_pagar():.2f}."
         )

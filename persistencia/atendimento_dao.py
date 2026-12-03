@@ -3,33 +3,33 @@ from entidade.atendimento import Atendimento
 
 
 class AtendimentoDAO(DAO):
-    def __init__(self, datasource: str = "dados/atendimentos.pkl"):
-        super().__init__(datasource)
+    def __init__(self, caminho_arquivo: str = "dados/atendimentos.pkl"):
+        super().__init__(caminho_arquivo)
 
-    def __chave_valida(self, key) -> bool:
-        return isinstance(key, int) and not isinstance(key, bool)
+    def __chave_valida(self, chave) -> bool:
+        return isinstance(chave, int) and not isinstance(chave, bool)
 
-    def add(self, atendimento: Atendimento) -> None:
+    def adicionar(self, atendimento: Atendimento) -> None:
         if (
             atendimento is not None
             and isinstance(atendimento, Atendimento)
             and self.__chave_valida(atendimento.id_atendimento)
         ):
-            super().add(atendimento.id_atendimento, atendimento)
+            super().adicionar(atendimento.id_atendimento, atendimento)
 
-    def update(self, atendimento: Atendimento) -> None:
+    def atualizar(self, atendimento: Atendimento) -> None:
         if (
             atendimento is not None
             and isinstance(atendimento, Atendimento)
             and self.__chave_valida(atendimento.id_atendimento)
         ):
-            super().update(atendimento.id_atendimento, atendimento)
+            super().atualizar(atendimento.id_atendimento, atendimento)
 
-    def get(self, key: int):
-        if self.__chave_valida(key):
-            return super().get(key)
+    def buscar(self, chave: int):
+        if self.__chave_valida(chave):
+            return super().buscar(chave)
         return None
 
-    def remove(self, key: int) -> None:
-        if self.__chave_valida(key):
-            super().remove(key)
+    def remover(self, chave: int) -> None:
+        if self.__chave_valida(chave):
+            super().remover(chave)

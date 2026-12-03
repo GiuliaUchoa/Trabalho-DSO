@@ -3,35 +3,35 @@ from entidade.tipo_atendimento import TipoAtendimento
 
 
 class TipoAtendimentoDAO(DAO):
-    def __init__(self, datasource: str = "dados/tipos_atendimento.pkl"):
-        super().__init__(datasource)
+    def __init__(self, caminho_arquivo: str = "dados/tipos_atendimento.pkl"):
+        super().__init__(caminho_arquivo)
 
-    def __normalizar_chave(self, key: str) -> str:
-        return key.strip().lower()
+    def __normalizar_chave(self, chave: str) -> str:
+        return chave.strip().lower()
 
-    def add(self, tipo_atendimento: TipoAtendimento) -> None:
+    def adicionar(self, tipo_atendimento: TipoAtendimento) -> None:
         if (
             tipo_atendimento is not None
             and isinstance(tipo_atendimento, TipoAtendimento)
             and isinstance(tipo_atendimento.nome_tipo, str)
             and tipo_atendimento.nome_tipo.strip()
         ):
-            super().add(self.__normalizar_chave(tipo_atendimento.nome_tipo), tipo_atendimento)
+            super().adicionar(self.__normalizar_chave(tipo_atendimento.nome_tipo), tipo_atendimento)
 
-    def update(self, tipo_atendimento: TipoAtendimento) -> None:
+    def atualizar(self, tipo_atendimento: TipoAtendimento) -> None:
         if (
             tipo_atendimento is not None
             and isinstance(tipo_atendimento, TipoAtendimento)
             and isinstance(tipo_atendimento.nome_tipo, str)
             and tipo_atendimento.nome_tipo.strip()
         ):
-            super().update(self.__normalizar_chave(tipo_atendimento.nome_tipo), tipo_atendimento)
+            super().atualizar(self.__normalizar_chave(tipo_atendimento.nome_tipo), tipo_atendimento)
 
-    def get(self, key: str):
-        if isinstance(key, str) and key.strip():
-            return super().get(self.__normalizar_chave(key))
+    def buscar(self, chave: str):
+        if isinstance(chave, str) and chave.strip():
+            return super().buscar(self.__normalizar_chave(chave))
         return None
 
-    def remove(self, key: str) -> None:
-        if isinstance(key, str) and key.strip():
-            super().remove(self.__normalizar_chave(key))
+    def remover(self, chave: str) -> None:
+        if isinstance(chave, str) and chave.strip():
+            super().remover(self.__normalizar_chave(chave))

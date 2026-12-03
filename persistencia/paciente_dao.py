@@ -3,35 +3,35 @@ from entidade.paciente import Paciente
 
 
 class PacienteDAO(DAO):
-    def __init__(self, datasource: str = "dados/pacientes.pkl"):
-        super().__init__(datasource)
+    def __init__(self, caminho_arquivo: str = "dados/pacientes.pkl"):
+        super().__init__(caminho_arquivo)
 
-    def __normalizar_chave(self, key: str) -> str:
-        return key.strip()
+    def __normalizar_chave(self, chave: str) -> str:
+        return chave.strip()
 
-    def add(self, paciente: Paciente) -> None:
+    def adicionar(self, paciente: Paciente) -> None:
         if (
             paciente is not None
             and isinstance(paciente, Paciente)
             and isinstance(paciente.cpf, str)
             and paciente.cpf.strip()
         ):
-            super().add(self.__normalizar_chave(paciente.cpf), paciente)
+            super().adicionar(self.__normalizar_chave(paciente.cpf), paciente)
 
-    def update(self, paciente: Paciente) -> None:
+    def atualizar(self, paciente: Paciente) -> None:
         if (
             paciente is not None
             and isinstance(paciente, Paciente)
             and isinstance(paciente.cpf, str)
             and paciente.cpf.strip()
         ):
-            super().update(self.__normalizar_chave(paciente.cpf), paciente)
+            super().atualizar(self.__normalizar_chave(paciente.cpf), paciente)
 
-    def get(self, key: str):
-        if isinstance(key, str) and key.strip():
-            return super().get(self.__normalizar_chave(key))
+    def buscar(self, chave: str):
+        if isinstance(chave, str) and chave.strip():
+            return super().buscar(self.__normalizar_chave(chave))
         return None
 
-    def remove(self, key: str) -> None:
-        if isinstance(key, str) and key.strip():
-            super().remove(self.__normalizar_chave(key))
+    def remover(self, chave: str) -> None:
+        if isinstance(chave, str) and chave.strip():
+            super().remover(self.__normalizar_chave(chave))

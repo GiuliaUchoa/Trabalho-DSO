@@ -21,7 +21,7 @@ class ControladorClinica:
 
     @property
     def clinicas(self) -> list[Clinica]:
-        return list(self.__clinica_dao.get_all())
+        return list(self.__clinica_dao.listar_todos())
 
     @property
     def tela_clinica(self) -> TelaClinica:
@@ -41,7 +41,7 @@ class ControladorClinica:
         if not nome:
             return None
 
-        return self.__clinica_dao.get(nome)
+        return self.__clinica_dao.buscar(nome)
 
     def cadastrar_clinica(
         self,
@@ -61,7 +61,7 @@ class ControladorClinica:
             hora_abertura=hora_abertura,
             hora_fechamento=hora_fechamento,
         )
-        self.__clinica_dao.add(nova_clinica)
+        self.__clinica_dao.adicionar(nova_clinica)
         self.__tela_clinica.mostrar_mensagem("Clínica cadastrada com sucesso!")
         return nova_clinica
 
@@ -81,7 +81,7 @@ class ControladorClinica:
         for profissional in list(clinica.profissionais):
             clinica.remover_profissional(profissional)
 
-        self.__clinica_dao.remove(clinica.nome)
+        self.__clinica_dao.remover(clinica.nome)
         self.__tela_clinica.mostrar_mensagem(f"Clínica '{clinica.nome}' excluída com sucesso!")
 
     def alterar_clinica(self, nome: str, novos_dados: dict) -> None:
@@ -120,15 +120,15 @@ class ControladorClinica:
             clinica.hora_fechamento = novo_fechamento
 
         if nome_antigo.strip().lower() != clinica.nome.strip().lower():
-            self.__clinica_dao.remove(nome_antigo)
-            self.__clinica_dao.add(clinica)
+            self.__clinica_dao.remover(nome_antigo)
+            self.__clinica_dao.adicionar(clinica)
         else:
-            self.__clinica_dao.update(clinica)
+            self.__clinica_dao.atualizar(clinica)
 
         self.__tela_clinica.mostrar_mensagem("Clínica atualizada com sucesso!")
 
     def atualizar_clinica(self, clinica: Clinica) -> None:
-        self.__clinica_dao.update(clinica)
+        self.__clinica_dao.atualizar(clinica)
 
     def listar_clinica(self) -> list[Clinica]:
         """
