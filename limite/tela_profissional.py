@@ -1,9 +1,13 @@
+<<<<<<< HEAD
 from typing import Optional
+=======
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 import FreeSimpleGUI as sg
 
 
 class TelaProfissional:
     def __init__(self):
+<<<<<<< HEAD
         self.__window = None
 
     def init_components(self) -> None:
@@ -123,6 +127,113 @@ class TelaProfissional:
             [sg.Push(), sg.Button("Salvar", key="confirmar", size=(12, 1)), sg.Button("Cancelar", key="cancelar", size=(12, 1), button_color=("white", "#6c757d"))],
         ]
         self.__window = sg.Window("Alterar Profissional", layout, margins=(20, 16), finalize=True)
+=======
+        self.__em_listagem = False
+        self.__itens_lista = []
+
+    def opcoes_tela(self) -> int:
+        if self.__em_listagem:
+            self.__exibir_lista()
+
+        layout = [
+            [sg.Text("PROFISSIONAIS DE SAÚDE", font=("Helvetica", 13, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Cadastrar Profissional", size=(28, 1))],
+            [sg.Button("Excluir Profissional", size=(28, 1))],
+            [sg.Button("Alterar Profissional", size=(28, 1))],
+            [sg.Button("Listar Profissionais", size=(28, 1))],
+            [sg.Button("Buscar Profissional", size=(28, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Retornar", size=(28, 1))],
+        ]
+
+        opcoes = {
+            "Cadastrar Profissional": 1,
+            "Excluir Profissional": 2,
+            "Alterar Profissional": 3,
+            "Listar Profissionais": 4,
+            "Buscar Profissional": 5,
+            "Retornar": 0,
+        }
+
+        window = sg.Window("Profissionais de Saúde", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+
+    def mostrar_mensagem(self, mensagem: str) -> None:
+        sg.popup(mensagem, title="Profissionais de Saúde")
+
+    def coletar_dados(self) -> dict:
+        layout = [
+            [sg.Text("Cadastro de Profissional de Saúde", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome:", size=(40, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Celular:", size=(40, 1)), sg.Input(key="celular", size=(30, 1))],
+            [sg.Text("CPF:", size=(40, 1)), sg.Input(key="cpf", size=(30, 1))],
+            [sg.Text("Especialidade:", size=(40, 1)), sg.Input(key="especialidade", size=(30, 1))],
+            [sg.Text("Registro Profissional (ex: CRM 12345):", size=(40, 1)), sg.Input(key="registro", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Cadastro de Profissional", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+
+        return {
+            "nome": values["nome"].strip(),
+            "celular": values["celular"].strip(),
+            "cpf": values["cpf"].strip(),
+            "especialidade": values["especialidade"].strip(),
+            "registro": values["registro"].strip(),
+        }
+
+    def buscar_profissional(self) -> str:
+        layout = [
+            [sg.Text("Busca de Profissional", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Registro Profissional:", size=(24, 1)), sg.Input(key="registro", size=(25, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Buscar Profissional", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+        return values["registro"].strip()
+
+    def coletar_novos_dados(self) -> dict:
+        layout = [
+            [sg.Text("Atualização de Profissional", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Deixe em branco os campos que não deseja alterar")],
+            [sg.Text("Novo Nome:", size=(29, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Novo Celular:", size=(29, 1)), sg.Input(key="celular", size=(30, 1))],
+            [sg.Text("Nova Especialidade:", size=(29, 1)), sg.Input(key="especialidade", size=(30, 1))],
+            [sg.Text("Novo Registro Profissional:", size=(29, 1)), sg.Input(key="registro", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Alterar Profissional", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+
+        novos_dados = {}
+        if values["nome"].strip():
+            novos_dados["nome"] = values["nome"].strip()
+        if values["celular"].strip():
+            novos_dados["celular"] = values["celular"].strip()
+        if values["especialidade"].strip():
+            novos_dados["especialidade"] = values["especialidade"].strip()
+        if values["registro"].strip():
+            novos_dados["registro"] = values["registro"].strip()
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 
         try:
             while True:
@@ -140,6 +251,7 @@ class TelaProfissional:
             self.close()
 
     def mostra_cabecalho_lista(self) -> None:
+<<<<<<< HEAD
         pass
 
     def mostra_profissional(self, dados: dict) -> None:
@@ -189,3 +301,54 @@ class TelaProfissional:
                     break
         finally:
             self.close()
+=======
+        self.__em_listagem = True
+        self.__itens_lista = []
+
+    def mostra_profissional(self, dados: dict) -> None:
+        if self.__em_listagem:
+            self.__itens_lista.append([
+                dados.get("nome", ""),
+                dados.get("cpf", ""),
+                dados.get("celular", ""),
+                dados.get("especialidade", ""),
+                dados.get("registro_profissional", ""),
+            ])
+            return
+
+        layout = [
+            [sg.Text("Dados do Profissional", font=("Helvetica", 12, "bold"))],
+            [sg.Text(f"Nome: {dados.get('nome')}")],
+            [sg.Text(f"CPF: {dados.get('cpf')}")],
+            [sg.Text(f"Celular: {dados.get('celular')}")],
+            [sg.Text(f"Especialidade: {dados.get('especialidade')}")],
+            [sg.Text(f"Registro Profissional: {dados.get('registro_profissional')}")],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Dados do Profissional", layout)
+        window.read()
+        window.close()
+
+    def __exibir_lista(self) -> None:
+        self.__em_listagem = False
+        linhas = self.__itens_lista
+        self.__itens_lista = []
+
+        layout = [
+            [sg.Text("Lista de Profissionais de Saúde", font=("Helvetica", 12, "bold"))],
+            [sg.Table(
+                values=linhas,
+                headings=["Nome", "CPF", "Celular", "Especialidade", "Registro Profissional"],
+                auto_size_columns=True,
+                justification="left",
+                num_rows=min(max(len(linhas), 5), 15),
+                expand_x=True,
+            )],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Lista de Profissionais", layout)
+        window.read()
+        window.close()
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)

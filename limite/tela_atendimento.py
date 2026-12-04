@@ -1,10 +1,14 @@
 from datetime import date, datetime, time
+<<<<<<< HEAD
 from typing import Optional
+=======
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 import FreeSimpleGUI as sg
 
 
 class TelaAtendimento:
     def __init__(self):
+<<<<<<< HEAD
         self.__window = None
 
     def init_components(self) -> None:
@@ -379,6 +383,28 @@ class TelaAtendimento:
 
     def mostra_cabecalho_lista(self) -> None:
         pass
+=======
+        self.__em_listagem = False
+        self.__itens_lista = []
+
+    def __converter_horario(self, entrada: str) -> time:
+        partes = entrada.strip().split(":")
+        if len(partes) != 2:
+            raise ValueError
+        return time(hour=int(partes[0]), minute=int(partes[1]))
+
+    def __formatar_atendimento(self, dados: dict) -> str:
+        linhas = [
+            f"ATENDIMENTO #{dados.get('id_atendimento')}",
+            f"Clínica: {dados.get('clinica')}",
+            f"Paciente: {dados.get('paciente')} (CPF: {dados.get('cpf_paciente')})",
+            f"Profissional: {dados.get('profissional')} ({dados.get('registro_profissional')})",
+            f"Tipo: {dados.get('tipo_atendimento')}",
+            f"Data: {dados.get('data')}",
+            f"Horário: {dados.get('horario_inicio')} às {dados.get('horario_fim')}",
+            f"Valor Base: R$ {dados.get('valor_base', 0.0):.2f}",
+        ]
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 
     def __formatar_texto_atendimento(self, dados: dict) -> str:
         status_pag = "QUITADO" if dados.get("saldo_restante", 0) <= 0 else "PENDENTE"
@@ -396,10 +422,15 @@ class TelaAtendimento:
         ]
         procedimentos = dados.get("procedimentos", [])
         if procedimentos:
+<<<<<<< HEAD
+=======
+            linhas.append("Procedimentos Realizados:")
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
             for proc in procedimentos:
                 linhas.append(f"  - {proc.get('nome')}: R$ {proc.get('custo', 0.0):.2f} (Resp: {proc.get('responsavel')})")
             linhas.append(f"Custo Total Procedimentos: R$ {dados.get('custo_procedimentos', 0.0):.2f}")
         else:
+<<<<<<< HEAD
             linhas.append("  Nenhum procedimento registrado.")
 
         linhas.extend([
@@ -410,10 +441,22 @@ class TelaAtendimento:
             f"Status do Pagamento: {status_pag}",
             "",
             "Histórico de Pagamentos:",
+=======
+            linhas.append("Procedimentos Realizados: Nenhum procedimento registrado")
+
+        saldo_restante = dados.get("saldo_restante", 0.0)
+        status_pag = "QUITADO" if saldo_restante <= 0 else "PENDENTE"
+        linhas.extend([
+            f"Valor Total Geral: R$ {dados.get('valor_total_geral', 0.0):.2f}",
+            f"Total Pago: R$ {dados.get('total_pago', 0.0):.2f}",
+            f"Saldo Restante: R$ {saldo_restante:.2f}",
+            f"Status do Pagamento: {status_pag}",
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
         ])
 
         pagamentos = dados.get("pagamentos", [])
         if pagamentos:
+<<<<<<< HEAD
             for pag in pagamentos:
                 linhas.append(f"  - {pag.get('tipo')}: R$ {pag.get('valor', 0.0):.2f} em {pag.get('data')} ({pag.get('detalhes')})")
         else:
@@ -489,3 +532,320 @@ class TelaAtendimento:
                     self.mostra_atendimento(dados_lista[selecionados[0]])
         finally:
             self.close()
+=======
+            linhas.append("Histórico de Pagamentos:")
+            for pag in pagamentos:
+                linhas.append(f"  - {pag.get('tipo')}: R$ {pag.get('valor', 0.0):.2f} em {pag.get('data')} ({pag.get('detalhes')})")
+
+        return "\n".join(linhas)
+
+    def opcoes_tela(self) -> int:
+        if self.__em_listagem:
+            self.__exibir_lista()
+
+        layout = [
+            [sg.Text("ATENDIMENTOS", font=("Helvetica", 13, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Agendar Atendimento", size=(34, 1))],
+            [sg.Button("Excluir Atendimento", size=(34, 1))],
+            [sg.Button("Alterar Atendimento", size=(34, 1))],
+            [sg.Button("Listar Atendimentos", size=(34, 1))],
+            [sg.Button("Buscar Atendimento", size=(34, 1))],
+            [sg.Button("Registrar Procedimento no Atendimento", size=(34, 1))],
+            [sg.Button("Realizar Pagamento", size=(34, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Retornar", size=(34, 1))],
+        ]
+
+        opcoes = {
+            "Agendar Atendimento": 1,
+            "Excluir Atendimento": 2,
+            "Alterar Atendimento": 3,
+            "Listar Atendimentos": 4,
+            "Buscar Atendimento": 5,
+            "Registrar Procedimento no Atendimento": 6,
+            "Realizar Pagamento": 7,
+            "Retornar": 0,
+        }
+
+        window = sg.Window("Atendimentos", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+
+    def mostrar_mensagem(self, mensagem: str) -> None:
+        sg.popup(mensagem, title="Atendimentos")
+
+    def buscar_atendimento(self) -> int:
+        layout = [
+            [sg.Text("Selecionar Atendimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Código (ID) do atendimento:", size=(29, 1)), sg.Input(key="id", size=(15, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Selecionar Atendimento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            try:
+                valor = int(values["id"].strip())
+                window.close()
+                return valor
+            except ValueError:
+                sg.popup_error("Valor inválido! Digite apenas números inteiros.", title="Erro")
+
+    def perguntar_se_menor_esta_acompanhado(self) -> bool:
+        layout = [
+            [sg.Text("O paciente selecionado é menor de 18 anos.")],
+            [sg.Text("O paciente estará acompanhado de um responsável legal?")],
+            [sg.Button("Sim"), sg.Button("Não")],
+        ]
+
+        window = sg.Window("Atenção", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+        return event == "Sim"
+
+    def coletar_dados(self) -> dict:
+        layout = [
+            [sg.Text("Agendamento de Atendimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome da Clínica:", size=(35, 1)), sg.Input(key="nome_clinica", size=(30, 1))],
+            [sg.Text("CPF do Paciente:", size=(35, 1)), sg.Input(key="cpf_paciente", size=(30, 1))],
+            [sg.Text("Registro do Profissional (CRM):", size=(35, 1)), sg.Input(key="registro_profissional", size=(30, 1))],
+            [sg.Text("Tipo de Atendimento:", size=(35, 1)), sg.Input(key="nome_tipo", size=(30, 1))],
+            [sg.Text("Data do Atendimento (DD/MM/AAAA):", size=(35, 1)), sg.Input(key="data", size=(30, 1))],
+            [sg.Text("Horário de Início (HH:MM):", size=(35, 1)), sg.Input(key="horario_inicio", size=(30, 1))],
+            [sg.Text("Horário de Término (HH:MM):", size=(35, 1)), sg.Input(key="horario_fim", size=(30, 1))],
+            [sg.Text("Valor Base (R$):", size=(35, 1)), sg.Input(key="valor_total", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Agendar Atendimento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            try:
+                data_atendimento = datetime.strptime(values["data"].strip(), "%d/%m/%Y").date()
+            except ValueError:
+                sg.popup_error("Formato de data inválido! Utilize DD/MM/AAAA (ex: 20/10/2026).", title="Erro")
+                continue
+
+            try:
+                hora_inicio = self.__converter_horario(values["horario_inicio"])
+                hora_fim = self.__converter_horario(values["horario_fim"])
+            except (ValueError, TypeError):
+                sg.popup_error("Horário inválido! Utilize o formato HH:MM (ex: 09:30).", title="Erro")
+                continue
+
+            try:
+                valor = float(values["valor_total"].strip().replace(",", "."))
+                if valor < 0.0:
+                    sg.popup_error("O valor não pode ser negativo!", title="Erro")
+                    continue
+            except ValueError:
+                sg.popup_error("Valor inválido! Digite um número decimal válido (ex: 150.00).", title="Erro")
+                continue
+
+            window.close()
+            return {
+                "nome_clinica": values["nome_clinica"].strip(),
+                "cpf_paciente": values["cpf_paciente"].strip(),
+                "registro_profissional": values["registro_profissional"].strip(),
+                "nome_tipo": values["nome_tipo"].strip(),
+                "data": data_atendimento,
+                "horario_inicio": hora_inicio,
+                "horario_fim": hora_fim,
+                "valor_total": valor,
+            }
+
+    def coletar_novos_dados(self) -> dict:
+        layout = [
+            [sg.Text("Alteração de Atendimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Deixe em branco os campos que não deseja alterar")],
+            [sg.Text("Nova Data (DD/MM/AAAA):", size=(34, 1)), sg.Input(key="data", size=(25, 1))],
+            [sg.Text("Novo Horário de Início (HH:MM):", size=(34, 1)), sg.Input(key="horario_inicio", size=(25, 1))],
+            [sg.Text("Novo Horário de Término (HH:MM):", size=(34, 1)), sg.Input(key="horario_fim", size=(25, 1))],
+            [sg.Text("Novo Valor Base (R$):", size=(34, 1)), sg.Input(key="valor_total", size=(25, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Alterar Atendimento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            novos_dados = {}
+
+            data_str = values["data"].strip()
+            if data_str:
+                try:
+                    novos_dados["data"] = datetime.strptime(data_str, "%d/%m/%Y").date()
+                except ValueError:
+                    sg.popup_error("Data inválida! Utilize o formato DD/MM/AAAA.", title="Erro")
+                    continue
+
+            inicio_str = values["horario_inicio"].strip()
+            fim_str = values["horario_fim"].strip()
+            if inicio_str or fim_str:
+                if not inicio_str or not fim_str:
+                    sg.popup_error("Informe ambos os horários (início e término) para alterar o horário.", title="Erro")
+                    continue
+                try:
+                    novos_dados["horario_inicio"] = self.__converter_horario(inicio_str)
+                    novos_dados["horario_fim"] = self.__converter_horario(fim_str)
+                except (ValueError, TypeError):
+                    sg.popup_error("Horário inválido! Utilize o formato HH:MM.", title="Erro")
+                    continue
+
+            valor_str = values["valor_total"].strip().replace(",", ".")
+            if valor_str:
+                try:
+                    novo_valor = float(valor_str)
+                    if novo_valor < 0.0:
+                        sg.popup_error("O valor não pode ser negativo!", title="Erro")
+                        continue
+                    novos_dados["valor_total"] = novo_valor
+                except ValueError:
+                    sg.popup_error("Valor inválido! Digite um número decimal válido.", title="Erro")
+                    continue
+
+            window.close()
+            return novos_dados
+
+    def coletar_nome_procedimento(self) -> str:
+        layout = [
+            [sg.Text("Registrar Procedimento no Atendimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome do procedimento:", size=(23, 1)), sg.Input(key="nome", size=(28, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Registrar Procedimento", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+        return values["nome"].strip()
+
+    def perguntar_forma_pagamento(self) -> int:
+        layout = [
+            [sg.Text("Forma de Pagamento", font=("Helvetica", 12, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Dinheiro", size=(24, 1))],
+            [sg.Button("PIX", size=(24, 1))],
+            [sg.Button("Cartão de Crédito", size=(24, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Cancelar", size=(24, 1))],
+        ]
+
+        opcoes = {
+            "Dinheiro": 1,
+            "PIX": 2,
+            "Cartão de Crédito": 3,
+            "Cancelar": 0,
+        }
+
+        window = sg.Window("Forma de Pagamento", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+
+    def coletar_dados_pagamento(self, forma_pagamento: int, valor_restante: float, data_atendimento: date) -> dict:
+        data_max_str = data_atendimento.strftime("%d/%m/%Y")
+        layout = [
+            [sg.Text("Dados do Pagamento", font=("Helvetica", 12, "bold"))],
+            [sg.Text(f"Valor restante a pagar: R$ {valor_restante:.2f}")],
+            [sg.Text(f"Data máxima permitida: {data_max_str}")],
+            [sg.Text("Valor a pagar (R$):", size=(34, 1)), sg.Input(f"{valor_restante:.2f}", key="valor_pago", size=(25, 1))],
+            [sg.Text("Data do pagamento (DD/MM/AAAA):", size=(34, 1)), sg.Input(data_max_str, key="data_pagamento", size=(25, 1))],
+        ]
+
+        if forma_pagamento == 2:
+            layout.append([sg.Text("CPF do Pagador:", size=(34, 1)), sg.Input(key="cpf_pagador", size=(25, 1))])
+        elif forma_pagamento == 3:
+            layout.append([sg.Text("Número do Cartão:", size=(34, 1)), sg.Input(key="numero_cartao", size=(25, 1))])
+            layout.append([sg.Text("Bandeira (ex: Visa, Mastercard):", size=(34, 1)), sg.Input(key="bandeira", size=(25, 1))])
+
+        layout.append([sg.Button("Confirmar"), sg.Button("Cancelar")])
+
+        window = sg.Window("Realizar Pagamento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            try:
+                valor_pago = float(values["valor_pago"].strip().replace(",", "."))
+                if valor_pago < 0.01:
+                    sg.popup_error("O valor a pagar deve ser maior que zero!", title="Erro")
+                    continue
+            except ValueError:
+                sg.popup_error("Valor inválido! Digite um número decimal válido.", title="Erro")
+                continue
+
+            try:
+                data_pagamento = datetime.strptime(values["data_pagamento"].strip(), "%d/%m/%Y").date()
+            except ValueError:
+                sg.popup_error("Formato de data inválido! Utilize DD/MM/AAAA.", title="Erro")
+                continue
+
+            dados = {
+                "valor_pago": valor_pago,
+                "data_pagamento": data_pagamento,
+            }
+            if forma_pagamento == 2:
+                dados["cpf_pagador"] = values["cpf_pagador"].strip()
+            elif forma_pagamento == 3:
+                dados["numero_cartao"] = values["numero_cartao"].strip()
+                dados["bandeira"] = values["bandeira"].strip()
+
+            window.close()
+            return dados
+
+    def mostra_cabecalho_lista(self) -> None:
+        self.__em_listagem = True
+        self.__itens_lista = []
+
+    def mostra_atendimento(self, dados: dict) -> None:
+        texto = self.__formatar_atendimento(dados)
+        if self.__em_listagem:
+            self.__itens_lista.append(texto)
+            return
+
+        layout = [
+            [sg.Text("Detalhes do Atendimento", font=("Helvetica", 12, "bold"))],
+            [sg.Multiline(texto, size=(65, 20), disabled=True)],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Detalhes do Atendimento", layout)
+        window.read()
+        window.close()
+
+    def __exibir_lista(self) -> None:
+        self.__em_listagem = False
+        separador = "\n" + ("-" * 55) + "\n"
+        texto_completo = separador.join(self.__itens_lista)
+        self.__itens_lista = []
+
+        layout = [
+            [sg.Text("Lista de Atendimentos Cadastrados", font=("Helvetica", 12, "bold"))],
+            [sg.Multiline(texto_completo, size=(70, 24), disabled=True)],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Lista de Atendimentos", layout)
+        window.read()
+        window.close()
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)

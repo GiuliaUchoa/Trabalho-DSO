@@ -3,6 +3,7 @@ import FreeSimpleGUI as sg
 
 class TelaSistema:
     def __init__(self):
+<<<<<<< HEAD
         self.__window = None
 
     def init_components(self) -> None:
@@ -44,6 +45,41 @@ class TelaSistema:
         if button in (None, sg.WIN_CLOSED):
             return 0
         return int(button)
+=======
+        sg.theme("LightBlue2")
+
+    def opcoes_tela(self) -> int:
+        layout = [
+            [sg.Text("SISTEMA DE CLÍNICAS", font=("Helvetica", 14, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Gerenciar Clínicas", size=(34, 1))],
+            [sg.Button("Gerenciar Pacientes", size=(34, 1))],
+            [sg.Button("Gerenciar Profissionais de Saúde", size=(34, 1))],
+            [sg.Button("Gerenciar Procedimentos", size=(34, 1))],
+            [sg.Button("Gerenciar Tipos de Atendimento", size=(34, 1))],
+            [sg.Button("Gerenciar Atendimentos e Pagamentos", size=(34, 1))],
+            [sg.Button("Relatórios do Sistema", size=(34, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Finalizar Sistema", size=(34, 1))],
+        ]
+
+        opcoes = {
+            "Gerenciar Clínicas": 1,
+            "Gerenciar Pacientes": 2,
+            "Gerenciar Profissionais de Saúde": 3,
+            "Gerenciar Procedimentos": 4,
+            "Gerenciar Tipos de Atendimento": 5,
+            "Gerenciar Atendimentos e Pagamentos": 6,
+            "Relatórios do Sistema": 7,
+            "Finalizar Sistema": 0,
+        }
+
+        window = sg.Window("Sistema de Clínicas", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 
     def tela_opcoes(self) -> int:
         return self.opcoes_tela()
@@ -53,4 +89,11 @@ class TelaSistema:
         sg.popup(mensagem, title=titulo, font=("Helvetica", 10))
 
     def mostra_mensagem(self, mensagem: str) -> None:
+<<<<<<< HEAD
         self.mostrar_mensagem(mensagem)
+=======
+        sg.popup(mensagem, title="Sistema de Clínicas")
+
+    def mostrar_mensagem(self, mensagem: str) -> None:
+        self.mostra_mensagem(mensagem)
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)

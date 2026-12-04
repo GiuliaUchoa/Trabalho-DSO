@@ -1,9 +1,13 @@
+<<<<<<< HEAD
 from typing import Optional
+=======
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 import FreeSimpleGUI as sg
 
 
 class TelaProcedimento:
     def __init__(self):
+<<<<<<< HEAD
         self.__window = None
 
     def init_components(self) -> None:
@@ -248,3 +252,189 @@ class TelaProcedimento:
                     break
         finally:
             self.close()
+=======
+        self.__em_listagem = False
+        self.__itens_lista = []
+
+    def opcoes_tela(self) -> int:
+        if self.__em_listagem:
+            self.__exibir_lista()
+
+        layout = [
+            [sg.Text("PROCEDIMENTOS", font=("Helvetica", 13, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Cadastrar Procedimento", size=(28, 1))],
+            [sg.Button("Excluir Procedimento", size=(28, 1))],
+            [sg.Button("Alterar Procedimento", size=(28, 1))],
+            [sg.Button("Listar Procedimentos", size=(28, 1))],
+            [sg.Button("Buscar Procedimento", size=(28, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Retornar", size=(28, 1))],
+        ]
+
+        opcoes = {
+            "Cadastrar Procedimento": 1,
+            "Excluir Procedimento": 2,
+            "Alterar Procedimento": 3,
+            "Listar Procedimentos": 4,
+            "Buscar Procedimento": 5,
+            "Retornar": 0,
+        }
+
+        window = sg.Window("Procedimentos", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+
+    def mostrar_mensagem(self, mensagem: str) -> None:
+        sg.popup(mensagem, title="Procedimentos")
+
+    def seleciona_procedimento(self) -> str:
+        layout = [
+            [sg.Text("Selecionar Procedimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome do procedimento:", size=(23, 1)), sg.Input(key="nome", size=(28, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Selecionar Procedimento", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+        return values["nome"].strip()
+
+    def coletar_dados(self) -> dict:
+        layout = [
+            [sg.Text("Cadastro de Procedimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome:", size=(39, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Descrição:", size=(39, 1)), sg.Input(key="descricao", size=(30, 1))],
+            [sg.Text("Custo (R$):", size=(39, 1)), sg.Input(key="custo", size=(30, 1))],
+            [sg.Text("Registro Profissional do Responsável:", size=(39, 1)), sg.Input(key="registro_profissional", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Cadastro de Procedimento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            custo_str = values["custo"].strip().replace(",", ".")
+            try:
+                custo = float(custo_str)
+                if custo < 0.0:
+                    sg.popup_error("O custo não pode ser negativo!", title="Erro")
+                    continue
+            except ValueError:
+                sg.popup_error("Valor inválido! Digite um número decimal válido (ex: 150.00).", title="Erro")
+                continue
+
+            window.close()
+            return {
+                "nome": values["nome"].strip(),
+                "descricao": values["descricao"].strip(),
+                "custo": custo,
+                "registro_profissional": values["registro_profissional"].strip(),
+            }
+
+    def coletar_novos_dados(self) -> dict:
+        layout = [
+            [sg.Text("Alteração de Procedimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Deixe em branco os campos que não deseja alterar")],
+            [sg.Text("Novo Nome:", size=(31, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Nova Descrição:", size=(31, 1)), sg.Input(key="descricao", size=(30, 1))],
+            [sg.Text("Novo Custo (R$):", size=(31, 1)), sg.Input(key="custo", size=(30, 1))],
+            [sg.Text("Novo Registro do Responsável:", size=(31, 1)), sg.Input(key="registro_profissional", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Alterar Procedimento", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            novos_dados = {}
+            if values["nome"].strip():
+                novos_dados["nome"] = values["nome"].strip()
+            if values["descricao"].strip():
+                novos_dados["descricao"] = values["descricao"].strip()
+
+            custo_str = values["custo"].strip().replace(",", ".")
+            if custo_str:
+                try:
+                    novo_custo = float(custo_str)
+                    if novo_custo < 0:
+                        sg.popup_error("O custo não pode ser negativo!", title="Erro")
+                        continue
+                    novos_dados["custo"] = novo_custo
+                except ValueError:
+                    sg.popup_error("Valor inválido! Digite um número decimal válido.", title="Erro")
+                    continue
+
+            if values["registro_profissional"].strip():
+                novos_dados["registro_profissional"] = values["registro_profissional"].strip()
+
+            window.close()
+            return novos_dados
+
+    def mostra_cabecalho_lista(self) -> None:
+        self.__em_listagem = True
+        self.__itens_lista = []
+
+    def mostra_procedimento(self, dados: dict) -> None:
+        custo_fmt = f"R$ {dados.get('custo', 0.0):.2f}"
+        prof = dados.get("profissional_responsavel")
+        if prof:
+            prof_fmt = f"{prof.nome} (Registro: {prof.registro_profissional})"
+        else:
+            prof_fmt = "Não informado"
+
+        if self.__em_listagem:
+            self.__itens_lista.append([
+                dados.get("nome", ""),
+                dados.get("descricao", ""),
+                custo_fmt,
+                prof_fmt,
+            ])
+            return
+
+        layout = [
+            [sg.Text("Dados do Procedimento", font=("Helvetica", 12, "bold"))],
+            [sg.Text(f"Nome: {dados.get('nome')}")],
+            [sg.Text(f"Descrição: {dados.get('descricao')}")],
+            [sg.Text(f"Custo: {custo_fmt}")],
+            [sg.Text(f"Profissional Responsável: {prof_fmt}")],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Dados do Procedimento", layout)
+        window.read()
+        window.close()
+
+    def __exibir_lista(self) -> None:
+        self.__em_listagem = False
+        linhas = self.__itens_lista
+        self.__itens_lista = []
+
+        layout = [
+            [sg.Text("Lista de Procedimentos", font=("Helvetica", 12, "bold"))],
+            [sg.Table(
+                values=linhas,
+                headings=["Nome", "Descrição", "Custo", "Profissional Responsável"],
+                auto_size_columns=True,
+                justification="left",
+                num_rows=min(max(len(linhas), 5), 15),
+                expand_x=True,
+            )],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Lista de Procedimentos", layout)
+        window.read()
+        window.close()
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)

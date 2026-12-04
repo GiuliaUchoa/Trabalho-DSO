@@ -1,10 +1,14 @@
 from datetime import time
+<<<<<<< HEAD
 from typing import Optional
+=======
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 import FreeSimpleGUI as sg
 
 
 class TelaClinica:
     def __init__(self):
+<<<<<<< HEAD
         self.__window = None
 
     def init_components(self) -> None:
@@ -187,12 +191,156 @@ class TelaClinica:
 
     def mostra_cabecalho_lista(self) -> None:
         pass
+=======
+        self.__em_listagem = False
+        self.__itens_lista = []
+
+    def __converter_horario(self, entrada: str) -> time:
+        partes = entrada.strip().split(":")
+        if len(partes) != 2:
+            raise ValueError
+        return time(hour=int(partes[0]), minute=int(partes[1]))
+
+    def opcoes_tela(self) -> int:
+        if self.__em_listagem:
+            self.__exibir_lista()
+
+        layout = [
+            [sg.Text("CLÍNICAS", font=("Helvetica", 13, "bold"), justification="center", expand_x=True)],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Cadastrar Clínica", size=(28, 1))],
+            [sg.Button("Excluir Clínica", size=(28, 1))],
+            [sg.Button("Alterar Clínica", size=(28, 1))],
+            [sg.Button("Listar Clínicas", size=(28, 1))],
+            [sg.Button("Buscar Clínica", size=(28, 1))],
+            [sg.HorizontalSeparator()],
+            [sg.Button("Retornar", size=(28, 1))],
+        ]
+
+        opcoes = {
+            "Cadastrar Clínica": 1,
+            "Excluir Clínica": 2,
+            "Alterar Clínica": 3,
+            "Listar Clínicas": 4,
+            "Buscar Clínica": 5,
+            "Retornar": 0,
+        }
+
+        window = sg.Window("Clínicas", layout, element_justification="center")
+        event, _ = window.read()
+        window.close()
+
+        return opcoes.get(event, 0)
+
+    def mostrar_mensagem(self, mensagem: str) -> None:
+        sg.popup(mensagem, title="Clínicas")
+
+    def coletar_dados(self) -> dict:
+        layout = [
+            [sg.Text("Cadastro de Clínica", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome da Clínica:", size=(29, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Cidade:", size=(29, 1)), sg.Input(key="cidade", size=(30, 1))],
+            [sg.Text("Descrição:", size=(29, 1)), sg.Input(key="descricao", size=(30, 1))],
+            [sg.Text("Hora de Abertura (HH:MM):", size=(29, 1)), sg.Input("08:00", key="hora_abertura", size=(30, 1))],
+            [sg.Text("Hora de Fechamento (HH:MM):", size=(29, 1)), sg.Input("18:00", key="hora_fechamento", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Cadastro de Clínica", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            abertura_str = values["hora_abertura"].strip()
+            fechamento_str = values["hora_fechamento"].strip()
+            try:
+                hora_abertura = self.__converter_horario(abertura_str) if abertura_str else time(8, 0)
+                hora_fechamento = self.__converter_horario(fechamento_str) if fechamento_str else time(18, 0)
+            except (ValueError, TypeError):
+                sg.popup_error("Horário inválido! Utilize o formato HH:MM (ex: 08:00).", title="Erro")
+                continue
+
+            window.close()
+            return {
+                "nome": values["nome"].strip(),
+                "cidade": values["cidade"].strip(),
+                "descricao": values["descricao"].strip(),
+                "hora_abertura": hora_abertura,
+                "hora_fechamento": hora_fechamento,
+            }
+
+    def buscar_clinica(self) -> str:
+        layout = [
+            [sg.Text("Busca de Clínica", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Nome da clínica:", size=(16, 1)), sg.Input(key="nome", size=(25, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Buscar Clínica", layout)
+        event, values = window.read()
+        window.close()
+
+        if event in (sg.WIN_CLOSED, "Cancelar"):
+            return None
+        return values["nome"].strip()
+
+    def buscar_profissional(self) -> str:
+        return self.buscar_clinica()
+
+    def coletar_novos_dados(self) -> dict:
+        layout = [
+            [sg.Text("Alteração de Clínica", font=("Helvetica", 12, "bold"))],
+            [sg.Text("Deixe em branco os campos que não deseja alterar")],
+            [sg.Text("Novo Nome:", size=(34, 1)), sg.Input(key="nome", size=(30, 1))],
+            [sg.Text("Nova Cidade:", size=(34, 1)), sg.Input(key="cidade", size=(30, 1))],
+            [sg.Text("Nova Descrição:", size=(34, 1)), sg.Input(key="descricao", size=(30, 1))],
+            [sg.Text("Nova Hora de Abertura (HH:MM):", size=(34, 1)), sg.Input(key="hora_abertura", size=(30, 1))],
+            [sg.Text("Nova Hora de Fechamento (HH:MM):", size=(34, 1)), sg.Input(key="hora_fechamento", size=(30, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")],
+        ]
+
+        window = sg.Window("Alterar Clínica", layout)
+        while True:
+            event, values = window.read()
+            if event in (sg.WIN_CLOSED, "Cancelar"):
+                window.close()
+                return None
+
+            novos_dados = {}
+            if values["nome"].strip():
+                novos_dados["nome"] = values["nome"].strip()
+            if values["cidade"].strip():
+                novos_dados["cidade"] = values["cidade"].strip()
+            if values["descricao"].strip():
+                novos_dados["descricao"] = values["descricao"].strip()
+
+            abertura_str = values["hora_abertura"].strip()
+            fechamento_str = values["hora_fechamento"].strip()
+            try:
+                if abertura_str:
+                    novos_dados["hora_abertura"] = self.__converter_horario(abertura_str)
+                if fechamento_str:
+                    novos_dados["hora_fechamento"] = self.__converter_horario(fechamento_str)
+            except (ValueError, TypeError):
+                sg.popup_error("Horário inválido! Utilize o formato HH:MM (ex: 08:00).", title="Erro")
+                continue
+
+            window.close()
+            return novos_dados
+
+    def mostra_cabecalho_lista(self) -> None:
+        self.__em_listagem = True
+        self.__itens_lista = []
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
 
     def mostra_clinica(self, dados: dict) -> None:
         abertura = dados.get("hora_abertura")
         fechamento = dados.get("hora_fechamento")
         str_abertura = abertura.strftime("%H:%M") if hasattr(abertura, "strftime") else str(abertura)
         str_fechamento = fechamento.strftime("%H:%M") if hasattr(fechamento, "strftime") else str(fechamento)
+<<<<<<< HEAD
         profissionais = dados.get("profissionais", [])
         profs_str = ", ".join(p.nome for p in profissionais) if profissionais else "Nenhum profissional vinculado"
         atendimentos = dados.get("atendimentos", [])
@@ -250,3 +398,62 @@ class TelaClinica:
                     break
         finally:
             self.close()
+=======
+        horario = f"{str_abertura} às {str_fechamento}"
+
+        profissionais = dados.get("profissionais", [])
+        if profissionais:
+            str_profissionais = ", ".join(p.nome for p in profissionais)
+        else:
+            str_profissionais = "Nenhum"
+
+        atendimentos = dados.get("atendimentos", [])
+
+        if self.__em_listagem:
+            self.__itens_lista.append([
+                dados.get("nome", ""),
+                dados.get("cidade", ""),
+                dados.get("descricao", ""),
+                horario,
+                str_profissionais,
+                len(atendimentos),
+            ])
+            return
+
+        layout = [
+            [sg.Text("Dados da Clínica", font=("Helvetica", 12, "bold"))],
+            [sg.Text(f"Nome: {dados.get('nome')}")],
+            [sg.Text(f"Cidade: {dados.get('cidade')}")],
+            [sg.Text(f"Descrição: {dados.get('descricao')}")],
+            [sg.Text(f"Horário de Funcionamento: {horario}")],
+            [sg.Text(f"Profissionais ({len(profissionais)}): {str_profissionais}")],
+            [sg.Text(f"Atendimentos registrados: {len(atendimentos)}")],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Dados da Clínica", layout)
+        window.read()
+        window.close()
+
+    def __exibir_lista(self) -> None:
+        self.__em_listagem = False
+        linhas = self.__itens_lista
+        self.__itens_lista = []
+
+        layout = [
+            [sg.Text("Lista de Clínicas", font=("Helvetica", 12, "bold"))],
+            [sg.Table(
+                values=linhas,
+                headings=["Nome", "Cidade", "Descrição", "Horário", "Profissionais", "Atendimentos"],
+                auto_size_columns=True,
+                justification="left",
+                num_rows=min(max(len(linhas), 5), 15),
+                expand_x=True,
+            )],
+            [sg.Button("Fechar")],
+        ]
+
+        window = sg.Window("Lista de Clínicas", layout)
+        window.read()
+        window.close()
+>>>>>>> 4a1e6a1 (adiciona interface gráfica)
