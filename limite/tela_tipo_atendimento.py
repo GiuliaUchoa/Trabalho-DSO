@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from typing import Optional
 import FreeSimpleGUI as sg
 
@@ -6,9 +5,6 @@ import FreeSimpleGUI as sg
 class TelaTipoAtendimento:
     def __init__(self):
         self.__window = None
-=======
-import FreeSimpleGUI as sg
->>>>>>> 4a1e6a1 (adiciona interface gráfica)
 
     def init_components(self) -> None:
         sg.theme("Reddit")
@@ -30,7 +26,6 @@ import FreeSimpleGUI as sg
             finalize=True,
         )
 
-<<<<<<< HEAD
     def open(self):
         button, values = self.__window.read()
         return button, values
@@ -139,123 +134,10 @@ import FreeSimpleGUI as sg
         linhas = [[item.get("nome_tipo", "")] for item in dados_lista]
         layout = [
             [sg.Text("Tipos de Atendimento Cadastrados", font=("Helvetica", 14, "bold"), pad=((0, 0), (0, 8)))],
-=======
-class TelaTipoAtendimento:
-    def __init__(self):
-        self.__em_listagem = False
-        self.__itens_lista = []
-
-    def opcoes_tela(self) -> int:
-        if self.__em_listagem:
-            self.__exibir_lista()
-
-        layout = [
-            [sg.Text("TIPOS DE ATENDIMENTO", font=("Helvetica", 13, "bold"), justification="center", expand_x=True)],
-            [sg.HorizontalSeparator()],
-            [sg.Button("Cadastrar Tipo de Atendimento", size=(30, 1))],
-            [sg.Button("Excluir Tipo de Atendimento", size=(30, 1))],
-            [sg.Button("Alterar Tipo de Atendimento", size=(30, 1))],
-            [sg.Button("Listar Tipos de Atendimento", size=(30, 1))],
-            [sg.Button("Buscar Tipo de Atendimento", size=(30, 1))],
-            [sg.HorizontalSeparator()],
-            [sg.Button("Retornar", size=(30, 1))],
-        ]
-
-        opcoes = {
-            "Cadastrar Tipo de Atendimento": 1,
-            "Excluir Tipo de Atendimento": 2,
-            "Alterar Tipo de Atendimento": 3,
-            "Listar Tipos de Atendimento": 4,
-            "Buscar Tipo de Atendimento": 5,
-            "Retornar": 0,
-        }
-
-        window = sg.Window("Tipos de Atendimento", layout, element_justification="center")
-        event, _ = window.read()
-        window.close()
-
-        return opcoes.get(event, 0)
-
-    def mostrar_mensagem(self, mensagem: str) -> None:
-        sg.popup(mensagem, title="Tipos de Atendimento")
-
-    def seleciona_tipo_atendimento(self) -> str:
-        layout = [
-            [sg.Text("Selecionar Tipo de Atendimento", font=("Helvetica", 12, "bold"))],
-            [sg.Text("Nome do tipo:", size=(14, 1)), sg.Input(key="nome_tipo", size=(28, 1))],
-            [sg.Button("Confirmar"), sg.Button("Cancelar")],
-        ]
-
-        window = sg.Window("Selecionar Tipo de Atendimento", layout)
-        event, values = window.read()
-        window.close()
-
-        if event in (sg.WIN_CLOSED, "Cancelar"):
-            return None
-        return values["nome_tipo"].strip()
-
-    def coletar_dados(self) -> dict:
-        layout = [
-            [sg.Text("Cadastro de Tipo de Atendimento", font=("Helvetica", 12, "bold"))],
-            [sg.Text("Nome do tipo (ex: Consulta, Exame):", size=(37, 1)), sg.Input(key="nome_tipo", size=(28, 1))],
-            [sg.Button("Confirmar"), sg.Button("Cancelar")],
-        ]
-
-        window = sg.Window("Cadastro de Tipo de Atendimento", layout)
-        event, values = window.read()
-        window.close()
-
-        if event in (sg.WIN_CLOSED, "Cancelar"):
-            return None
-        return {"nome_tipo": values["nome_tipo"].strip()}
-
-    def coletar_novos_dados(self) -> str:
-        layout = [
-            [sg.Text("Alteração de Tipo de Atendimento", font=("Helvetica", 12, "bold"))],
-            [sg.Text("Novo nome do tipo:", size=(18, 1)), sg.Input(key="nome_tipo", size=(28, 1))],
-            [sg.Button("Confirmar"), sg.Button("Cancelar")],
-        ]
-
-        window = sg.Window("Alterar Tipo de Atendimento", layout)
-        event, values = window.read()
-        window.close()
-
-        if event in (sg.WIN_CLOSED, "Cancelar"):
-            return None
-        return values["nome_tipo"].strip()
-
-    def mostra_cabecalho_lista(self) -> None:
-        self.__em_listagem = True
-        self.__itens_lista = []
-
-    def mostra_tipo_atendimento(self, dados: dict) -> None:
-        if self.__em_listagem:
-            self.__itens_lista.append([dados.get("nome_tipo", "")])
-            return
-
-        layout = [
-            [sg.Text("Dados do Tipo de Atendimento", font=("Helvetica", 12, "bold"))],
-            [sg.Text(f"Tipo de Atendimento: {dados.get('nome_tipo')}")],
-            [sg.Button("Fechar")],
-        ]
-
-        window = sg.Window("Tipo de Atendimento", layout)
-        window.read()
-        window.close()
-
-    def __exibir_lista(self) -> None:
-        self.__em_listagem = False
-        linhas = self.__itens_lista
-        self.__itens_lista = []
-
-        layout = [
-            [sg.Text("Lista de Tipos de Atendimento", font=("Helvetica", 12, "bold"))],
->>>>>>> 4a1e6a1 (adiciona interface gráfica)
             [sg.Table(
                 values=linhas,
                 headings=["Tipo de Atendimento"],
                 auto_size_columns=False,
-<<<<<<< HEAD
                 col_widths=[36],
                 justification="left",
                 num_rows=min(max(len(linhas), 5), 15),
@@ -273,16 +155,3 @@ class TelaTipoAtendimento:
                     break
         finally:
             self.close()
-=======
-                col_widths=[35],
-                justification="left",
-                num_rows=min(max(len(linhas), 5), 15),
-                expand_x=True,
-            )],
-            [sg.Button("Fechar")],
-        ]
-
-        window = sg.Window("Lista de Tipos de Atendimento", layout)
-        window.read()
-        window.close()
->>>>>>> 4a1e6a1 (adiciona interface gráfica)

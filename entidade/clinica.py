@@ -102,6 +102,12 @@ class Clinica:
         if not isinstance(profissional, ProfissionalSaude):
             raise DadoInvalidoException("profissional", "deve ser uma instância de ProfissionalSaude")
 
+        reg_novo = profissional.registro_profissional.strip().lower()
+        for idx, existente in enumerate(self.__profissionais):
+            if hasattr(existente, "registro_profissional") and existente.registro_profissional.strip().lower() == reg_novo:
+                self.__profissionais[idx] = profissional
+                return
+
         if profissional not in self.__profissionais:
             self.__profissionais.append(profissional)
 

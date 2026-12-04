@@ -185,14 +185,9 @@ class ControladorProfissionais:
 
     def __excluir_profissional_fluxo(self) -> None:
         try:
-<<<<<<< HEAD
             opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
             registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
             if not registro:
-=======
-            registro = self.__tela_profissional.buscar_profissional()
-            if registro is None:
->>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.excluir_profissional(registro)
         except ProfissionalNaoEncontradoException as e:
@@ -200,14 +195,9 @@ class ControladorProfissionais:
 
     def __alterar_profissional_fluxo(self) -> None:
         try:
-<<<<<<< HEAD
             opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
             registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
             if not registro:
-=======
-            registro = self.__tela_profissional.buscar_profissional()
-            if registro is None:
->>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             profissional = self.buscar_profissional(registro)
             if profissional is None:
@@ -220,28 +210,17 @@ class ControladorProfissionais:
                 "especialidade": profissional.especialidade,
                 "registro_profissional": profissional.registro_profissional,
             })
-<<<<<<< HEAD
             if not novos_dados:
                 return
             self.alterar_profissional(registro, novos_dados)
-=======
-            novos_dados = self.__tela_profissional.coletar_novos_dados()
-            if novos_dados:
-                self.alterar_profissional(registro, novos_dados)
->>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
         except (ProfissionalNaoEncontradoException, ProfissionalJaCadastradoException, DadoInvalidoException) as e:
             self.__tela_profissional.mostrar_mensagem(f"Erro ao alterar profissional: {e}")
 
     def __buscar_profissional_fluxo(self) -> None:
         try:
-<<<<<<< HEAD
             opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
             registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
             if not registro:
-=======
-            registro = self.__tela_profissional.buscar_profissional()
-            if registro is None:
->>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             profissional = self.buscar_profissional(registro)
             if profissional is None:
