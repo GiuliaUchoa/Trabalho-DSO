@@ -84,10 +84,8 @@ class ControladorTipoAtendimento:
             self.__tela_tipo_atendimento.mostrar_mensagem("Nenhum tipo de atendimento cadastrado no sistema.")
             return tipos
 
-        self.__tela_tipo_atendimento.mostra_cabecalho_lista()
-        for tipo in tipos:
-            self.__tela_tipo_atendimento.mostra_tipo_atendimento({"nome_tipo": tipo.nome_tipo})
-
+        dados_lista = [{"nome_tipo": tipo.nome_tipo} for tipo in tipos]
+        self.__tela_tipo_atendimento.mostra_lista_tipos(dados_lista)
         return tipos
 
     listar_tipos_atendimento = listar_tipos
@@ -96,26 +94,33 @@ class ControladorTipoAtendimento:
     def __incluir_tipo_atendimento_fluxo(self):
         try:
             dados = self.__tela_tipo_atendimento.coletar_dados()
+            if dados is None:
+                return
             self.cadastrar_tipo_atendimento(dados["nome_tipo"])
         except (TipoAtendimentoJaCadastradoException, DadoInvalidoException) as e:
             self.__tela_tipo_atendimento.mostrar_mensagem(f"Erro ao cadastrar tipo de atendimento: {e}")
 
     def __excluir_tipo_atendimento_fluxo(self):
         try:
-            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
+            if not nome_tipo:
+                return
             self.excluir_tipo_atendimento(nome_tipo)
         except TipoAtendimentoNaoEncontradoException as e:
             self.__tela_tipo_atendimento.mostrar_mensagem(f"Erro ao excluir tipo de atendimento: {e}")
 
     def __alterar_tipo_atendimento_fluxo(self):
         try:
-            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
+            if not nome_tipo:
+                return
             tipo = self.buscar_tipo_atendimento(nome_tipo)
             if tipo is None:
                 raise TipoAtendimentoNaoEncontradoException(nome_tipo)
 
-            self.__tela_tipo_atendimento.mostra_tipo_atendimento({"nome_tipo": tipo.nome_tipo})
-            novo_nome = self.__tela_tipo_atendimento.coletar_novos_dados()
+            novo_nome = self.__tela_tipo_atendimento.coletar_novos_dados(nome_atual=tipo.nome_tipo)
             if novo_nome:
                 self.alterar_tipo_atendimento(nome_tipo, novo_nome)
         except (TipoAtendimentoNaoEncontradoException, TipoAtendimentoJaCadastradoException, DadoInvalidoException) as e:
@@ -123,7 +128,10 @@ class ControladorTipoAtendimento:
 
     def __buscar_tipo_atendimento_fluxo(self):
         try:
-            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
+            if not nome_tipo:
+                return
             tipo = self.buscar_tipo_atendimento(nome_tipo)
             if tipo is None:
                 raise TipoAtendimentoNaoEncontradoException(nome_tipo)

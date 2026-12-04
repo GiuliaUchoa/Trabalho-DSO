@@ -364,10 +364,28 @@ class ControladorAtendimento:
             "pagamentos": pags,
         }
 
+    def __opcoes_atendimentos(self) -> list[str]:
+        return [
+            f"#{a.id_atendimento} - {a.paciente.nome if hasattr(a.paciente, 'nome') else a.paciente} ({a.data.strftime('%d/%m/%Y')})"
+            for a in self.atendimentos
+        ]
+
     # Fluxos de tela
     def __agendar_atendimento_fluxo(self) -> None:
         try:
-            dados = self.__tela_atendimento.coletar_dados()
+            opcoes_clinicas = [c.nome for c in self.__controlador_clinica.clinicas] if self.__controlador_clinica else []
+            opcoes_pacientes = [f"{p.cpf} - {p.nome}" for p in self.__controlador_paciente.pacientes] if self.__controlador_paciente else []
+            opcoes_profissionais = [f"{p.registro_profissional} - {p.nome}" for p in self.__controlador_profissionais.profissionais] if self.__controlador_profissionais else []
+            opcoes_tipos = [t.nome_tipo for t in self.__controlador_tipo_atendimento.tipos_atendimentos] if self.__controlador_tipo_atendimento else []
+
+            dados = self.__tela_atendimento.coletar_dados(
+                opcoes_clinicas=opcoes_clinicas,
+                opcoes_pacientes=opcoes_pacientes,
+                opcoes_profissionais=opcoes_profissionais,
+                opcoes_tipos=opcoes_tipos,
+            )
+            if dados is None:
+                return
 
             # Verificação prévia da idade para questionar acompanhante se menor de idade
             menor_acompanhado = False
@@ -402,20 +420,25 @@ class ControladorAtendimento:
 
     def __excluir_atendimento_fluxo(self) -> None:
         try:
-            id_atend = self.__tela_atendimento.buscar_atendimento()
+            id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+            if id_atend is None:
+                return
             self.excluir_atendimento(id_atend)
         except AtendimentoNaoEncontradoException as e:
             self.__tela_atendimento.mostrar_mensagem(f"Erro ao excluir atendimento: {e}")
 
     def __alterar_atendimento_fluxo(self) -> None:
         try:
-            id_atend = self.__tela_atendimento.buscar_atendimento()
+            id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+            if id_atend is None:
+                return
             atend = self.buscar_atendimento_por_id(id_atend)
             if atend is None:
                 raise AtendimentoNaoEncontradoException(id_atend)
 
-            self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
-            novos_dados = self.__tela_atendimento.coletar_novos_dados()
+            novos_dados = self.__tela_atendimento.coletar_novos_dados(
+                dados_atuais=self.__montar_dados_atendimento_tela(atend)
+            )
             if novos_dados:
                 self.alterar_atendimento(id_atend, novos_dados)
         except (AtendimentoNaoEncontradoException, HorarioForaFuncionamentoException, DadoInvalidoException) as e:
@@ -427,12 +450,13 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostrar_mensagem("Nenhum atendimento cadastrado no sistema.")
             return
 
-        self.__tela_atendimento.mostra_cabecalho_lista()
-        for atend in atendimentos:
-            self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
+        dados_lista = [self.__montar_dados_atendimento_tela(atend) for atend in atendimentos]
+        self.__tela_atendimento.mostra_lista_atendimentos(dados_lista)
 
     def __buscar_atendimento_fluxo(self) -> None:
-        id_atend = self.__tela_atendimento.buscar_atendimento()
+        id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+        if id_atend is None:
+            return
         atend = self.buscar_atendimento_por_id(id_atend)
         if atend is not None:
             self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
@@ -441,20 +465,30 @@ class ControladorAtendimento:
 
     def __registrar_procedimento_fluxo(self) -> None:
         try:
-            id_atend = self.__tela_atendimento.buscar_atendimento()
+            id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+            if id_atend is None:
+                return
             atend = self.buscar_atendimento_por_id(id_atend)
             if atend is None:
                 raise AtendimentoNaoEncontradoException(id_atend)
 
-            self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
-            nome_proc = self.__tela_atendimento.coletar_nome_procedimento()
+            opcoes_proc = (
+                [f"{p.nome} - R$ {p.custo:.2f}" for p in self.__controlador_procedimento.procedimentos]
+                if self.__controlador_procedimento is not None
+                else []
+            )
+            nome_proc = self.__tela_atendimento.coletar_nome_procedimento(opcoes=opcoes_proc)
+            if not nome_proc:
+                return
             self.registra_procedimento(id_atend, nome_proc)
         except (AtendimentoNaoEncontradoException, ProcedimentoNaoEncontradoException, DadoInvalidoException) as e:
             self.__tela_atendimento.mostrar_mensagem(f"Erro ao registrar procedimento: {e}")
 
     def __realizar_pagamento_fluxo(self) -> None:
         try:
-            id_atend = self.__tela_atendimento.buscar_atendimento()
+            id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+            if id_atend is None:
+                return
             atend = self.buscar_atendimento_por_id(id_atend)
             if atend is None:
                 raise AtendimentoNaoEncontradoException(id_atend)
@@ -464,7 +498,6 @@ class ControladorAtendimento:
                 self.__tela_atendimento.mostrar_mensagem(f"Atendimento #{id_atend} já está integralmente quitado!")
                 return
 
-            self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
             forma = self.__tela_atendimento.perguntar_forma_pagamento()
             if forma == 0:
                 return
@@ -474,6 +507,8 @@ class ControladorAtendimento:
                 valor_restante=saldo_restante,
                 data_atendimento=atend.data,
             )
+            if dados_pag is None:
+                return
             self.realizar_pagamento(id_atend, forma, dados_pag)
         except (AtendimentoNaoEncontradoException, PagamentoInvalidoException, DadoInvalidoException) as e:
             self.__tela_atendimento.mostrar_mensagem(f"Erro ao processar pagamento: {e}")

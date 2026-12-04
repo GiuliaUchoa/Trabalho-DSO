@@ -120,26 +120,33 @@ class ControladorProcedimento:
             self.__tela_procedimento.mostrar_mensagem("Nenhum procedimento cadastrado no sistema.")
             return procedimentos
 
-        self.__tela_procedimento.mostra_cabecalho_lista()
-        for proc in procedimentos:
-            dados = {
+        dados_lista = [
+            {
                 "nome": proc.nome,
                 "descricao": proc.descricao,
                 "custo": proc.custo,
                 "profissional_responsavel": proc.profissional_responsavel,
             }
-            self.__tela_procedimento.mostra_procedimento(dados)
-
+            for proc in procedimentos
+        ]
+        self.__tela_procedimento.mostra_lista_procedimentos(dados_lista)
         return procedimentos
 
     # Fluxos de tela
     def __incluir_procedimento_fluxo(self):
         try:
-            dados = self.__tela_procedimento.coletar_dados()
+            ctrl_prof = self.controlador_profissionais
+            opcoes_prof = (
+                [f"{p.registro_profissional} - {p.nome}" for p in ctrl_prof.profissionais]
+                if ctrl_prof is not None
+                else []
+            )
+            dados = self.__tela_procedimento.coletar_dados(opcoes_profissionais=opcoes_prof)
+            if dados is None:
+                return
             registro = dados["registro_profissional"]
 
             profissional = None
-            ctrl_prof = self.controlador_profissionais
             if ctrl_prof is not None:
                 profissional = ctrl_prof.buscar_profissional(registro)
 
@@ -157,30 +164,45 @@ class ControladorProcedimento:
 
     def __excluir_procedimento_fluxo(self):
         try:
-            nome = self.__tela_procedimento.seleciona_procedimento()
+            opcoes = [p.nome for p in self.procedimentos]
+            nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
+            if not nome:
+                return
             self.excluir_procedimento(nome)
         except ProcedimentoNaoEncontradoException as e:
             self.__tela_procedimento.mostrar_mensagem(f"Erro ao excluir procedimento: {e}")
 
     def __alterar_procedimento_fluxo(self):
         try:
-            nome = self.__tela_procedimento.seleciona_procedimento()
+            opcoes = [p.nome for p in self.procedimentos]
+            nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
+            if not nome:
+                return
             procedimento = self.buscar_procedimento(nome)
             if procedimento is None:
                 raise ProcedimentoNaoEncontradoException(nome)
 
-            self.__tela_procedimento.mostra_procedimento({
-                "nome": procedimento.nome,
-                "descricao": procedimento.descricao,
-                "custo": procedimento.custo,
-                "profissional_responsavel": procedimento.profissional_responsavel,
-            })
-            novos_dados = self.__tela_procedimento.coletar_novos_dados()
+            ctrl_prof = self.controlador_profissionais
+            opcoes_prof = (
+                [f"{p.registro_profissional} - {p.nome}" for p in ctrl_prof.profissionais]
+                if ctrl_prof is not None
+                else []
+            )
+            novos_dados = self.__tela_procedimento.coletar_novos_dados(
+                dados_atuais={
+                    "nome": procedimento.nome,
+                    "descricao": procedimento.descricao,
+                    "custo": procedimento.custo,
+                    "profissional_responsavel": procedimento.profissional_responsavel,
+                },
+                opcoes_profissionais=opcoes_prof,
+            )
+            if not novos_dados:
+                return
 
             if "registro_profissional" in novos_dados:
                 registro = novos_dados["registro_profissional"]
                 profissional = None
-                ctrl_prof = self.controlador_profissionais
                 if ctrl_prof is not None:
                     profissional = ctrl_prof.buscar_profissional(registro)
 
@@ -200,7 +222,10 @@ class ControladorProcedimento:
 
     def __buscar_procedimento_fluxo(self):
         try:
-            nome = self.__tela_procedimento.seleciona_procedimento()
+            opcoes = [p.nome for p in self.procedimentos]
+            nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
+            if not nome:
+                return
             procedimento = self.buscar_procedimento(nome)
             if procedimento is None:
                 raise ProcedimentoNaoEncontradoException(nome)

@@ -89,20 +89,24 @@ class ControladorPaciente:
             self.__tela_paciente.mostrar_mensagem("Nenhum paciente cadastrado no sistema.")
             return pacientes
 
-        self.__tela_paciente.mostra_cabecalho_lista()
-        for paciente in pacientes:
-            self.__tela_paciente.mostra_paciente({
+        dados_lista = [
+            {
                 "nome": paciente.nome,
                 "cpf": paciente.cpf,
                 "celular": paciente.celular,
                 "data_nascimento": paciente.data_nascimento,
-            })
+            }
+            for paciente in pacientes
+        ]
+        self.__tela_paciente.mostra_lista_pacientes(dados_lista)
         return pacientes
 
     # Fluxos de tela
     def __incluir_paciente_fluxo(self) -> None:
         try:
             dados = self.__tela_paciente.coletar_dados()
+            if dados is None:
+                return
             self.cadastrar_paciente(
                 nome=dados["nome"],
                 celular=dados["celular"],
@@ -114,32 +118,40 @@ class ControladorPaciente:
 
     def __excluir_paciente_fluxo(self) -> None:
         try:
-            cpf = self.__tela_paciente.buscar_paciente()
+            opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
+            cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
+            if not cpf:
+                return
             self.excluir_paciente(cpf)
         except PacienteNaoEncontradoException as e:
             self.__tela_paciente.mostrar_mensagem(f"Erro ao excluir paciente: {e}")
 
     def __alterar_paciente_fluxo(self) -> None:
         try:
-            cpf = self.__tela_paciente.buscar_paciente()
+            opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
+            cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
+            if not cpf:
+                return
             paciente = self.buscar_paciente_por_cpf(cpf)
             if paciente is None:
                 raise PacienteNaoEncontradoException(cpf)
 
-            self.__tela_paciente.mostra_paciente({
+            novos_dados = self.__tela_paciente.coletar_novos_dados({
                 "nome": paciente.nome,
                 "cpf": paciente.cpf,
                 "celular": paciente.celular,
                 "data_nascimento": paciente.data_nascimento,
             })
-            novos_dados = self.__tela_paciente.coletar_novos_dados()
             if novos_dados:
                 self.alterar_paciente(cpf, novos_dados)
-        except PacienteNaoEncontradoException as e:
+        except (PacienteNaoEncontradoException, Exception) as e:
             self.__tela_paciente.mostrar_mensagem(f"Erro ao alterar paciente: {e}")
 
     def __buscar_paciente_fluxo(self) -> None:
-        cpf = self.__tela_paciente.buscar_paciente()
+        opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
+        cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
+        if not cpf:
+            return
         paciente = self.buscar_paciente_por_cpf(cpf)
         if paciente is not None:
             self.__tela_paciente.mostra_paciente({

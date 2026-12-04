@@ -9,7 +9,18 @@ from controle.controlador_relatorios import ControladorRelatorios
 
 
 class ControladorSistema:
+    __instance = None
+
+    def __new__(cls):
+        if ControladorSistema.__instance is None:
+            ControladorSistema.__instance = object.__new__(cls)
+            ControladorSistema.__instance.__inicializado = False
+        return ControladorSistema.__instance
+
     def __init__(self):
+        if self.__inicializado:
+            return
+        self.__inicializado = True
         self.__controlador_clinica = ControladorClinica(controlador_sistema=self)
         self.__controlador_paciente = ControladorPaciente(controlador_sistema=self)
         self.__controlador_profissionais = ControladorProfissionais(controlador_sistema=self)
@@ -90,8 +101,8 @@ class ControladorSistema:
         self.__controlador_relatorios.abre_tela()
 
     def encerra_sistema(self) -> None:
+        self.__tela_sistema.close()
         self.__tela_sistema.mostrar_mensagem("Sistema encerrado com sucesso.")
-        exit(0)
 
     def abre_tela(self) -> None:
         opcoes = {
@@ -107,6 +118,9 @@ class ControladorSistema:
 
         while True:
             opcao_escolhida = self.__tela_sistema.opcoes_tela()
+            if opcao_escolhida == 0:
+                self.encerra_sistema()
+                break
             funcao_escolhida = opcoes.get(opcao_escolhida)
             if funcao_escolhida:
                 funcao_escolhida()

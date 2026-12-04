@@ -166,9 +166,8 @@ class ControladorClinica:
             self.__tela_clinica.mostrar_mensagem("Nenhuma clínica cadastrada no sistema.")
             return clinicas
 
-        self.__tela_clinica.mostra_cabecalho_lista()
-        for clinica in clinicas:
-            dados = {
+        dados_lista = [
+            {
                 "nome": clinica.nome,
                 "cidade": clinica.cidade,
                 "descricao": clinica.descricao,
@@ -177,8 +176,9 @@ class ControladorClinica:
                 "profissionais": clinica.profissionais,
                 "atendimentos": clinica.atendimentos,
             }
-            self.__tela_clinica.mostra_clinica(dados)
-
+            for clinica in clinicas
+        ]
+        self.__tela_clinica.mostra_lista_clinicas(dados_lista)
         return clinicas
 
     def listar_clinicas(self) -> list[Clinica]:
@@ -188,6 +188,8 @@ class ControladorClinica:
     def __incluir_clinica_fluxo(self) -> None:
         try:
             dados = self.__tela_clinica.coletar_dados()
+            if dados is None:
+                return
             self.cadastrar_clinica(
                 nome=dados["nome"],
                 cidade=dados["cidade"],
@@ -200,34 +202,42 @@ class ControladorClinica:
 
     def __excluir_clinica_fluxo(self) -> None:
         try:
-            nome = self.__tela_clinica.buscar_clinica()
+            opcoes = [c.nome for c in self.clinicas]
+            nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
+            if not nome:
+                return
             self.excluir_clinica(nome)
         except ClinicaNaoEncontradaException as e:
             self.__tela_clinica.mostrar_mensagem(f"Erro ao excluir clínica: {e}")
 
     def __alterar_clinica_fluxo(self) -> None:
         try:
-            nome = self.__tela_clinica.buscar_clinica()
+            opcoes = [c.nome for c in self.clinicas]
+            nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
+            if not nome:
+                return
             clinica = self.buscar_clinica(nome)
             if clinica is None:
                 raise ClinicaNaoEncontradaException(nome)
 
-            self.__tela_clinica.mostra_clinica({
+            novos_dados = self.__tela_clinica.coletar_novos_dados({
                 "nome": clinica.nome,
                 "cidade": clinica.cidade,
                 "descricao": clinica.descricao,
                 "hora_abertura": clinica.hora_abertura,
                 "hora_fechamento": clinica.hora_fechamento,
-                "profissionais": clinica.profissionais,
-                "atendimentos": clinica.atendimentos,
             })
-            novos_dados = self.__tela_clinica.coletar_novos_dados()
+            if not novos_dados:
+                return
             self.alterar_clinica(nome, novos_dados)
         except (ClinicaNaoEncontradaException, ClinicaJaCadastradaException, HorarioInvalidoException, DadoInvalidoException) as e:
             self.__tela_clinica.mostrar_mensagem(f"Erro ao alterar clínica: {e}")
 
     def __buscar_clinica_fluxo(self) -> None:
-        nome = self.__tela_clinica.buscar_clinica()
+        opcoes = [c.nome for c in self.clinicas]
+        nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
+        if not nome:
+            return
         clinica = self.buscar_clinica(nome)
         if clinica is not None:
             self.__tela_clinica.mostra_clinica({

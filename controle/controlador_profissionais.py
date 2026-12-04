@@ -154,23 +154,25 @@ class ControladorProfissionais:
             self.__tela_profissional.mostrar_mensagem("Nenhum profissional cadastrado no sistema.")
             return profissionais
 
-        self.__tela_profissional.mostra_cabecalho_lista()
-        for prof in profissionais:
-            dados = {
+        dados_lista = [
+            {
                 "nome": prof.nome,
                 "cpf": prof.cpf,
                 "celular": prof.celular,
                 "especialidade": prof.especialidade,
                 "registro_profissional": prof.registro_profissional,
             }
-            self.__tela_profissional.mostra_profissional(dados)
-
+            for prof in profissionais
+        ]
+        self.__tela_profissional.mostra_lista_profissionais(dados_lista)
         return profissionais
 
     # Fluxos de interação com a tela
     def __incluir_profissional_fluxo(self) -> None:
         try:
             dados = self.__tela_profissional.coletar_dados()
+            if dados is None:
+                return
             self.cadastrar_profissional(
                 nome=dados["nome"],
                 celular=dados["celular"],
@@ -183,33 +185,43 @@ class ControladorProfissionais:
 
     def __excluir_profissional_fluxo(self) -> None:
         try:
-            registro = self.__tela_profissional.buscar_profissional()
+            opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
+            registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
+            if not registro:
+                return
             self.excluir_profissional(registro)
         except ProfissionalNaoEncontradoException as e:
             self.__tela_profissional.mostrar_mensagem(f"Erro ao excluir profissional: {e}")
 
     def __alterar_profissional_fluxo(self) -> None:
         try:
-            registro = self.__tela_profissional.buscar_profissional()
+            opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
+            registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
+            if not registro:
+                return
             profissional = self.buscar_profissional(registro)
             if profissional is None:
                 raise ProfissionalNaoEncontradoException(registro)
 
-            self.__tela_profissional.mostra_profissional({
+            novos_dados = self.__tela_profissional.coletar_novos_dados({
                 "nome": profissional.nome,
                 "cpf": profissional.cpf,
                 "celular": profissional.celular,
                 "especialidade": profissional.especialidade,
                 "registro_profissional": profissional.registro_profissional,
             })
-            novos_dados = self.__tela_profissional.coletar_novos_dados()
+            if not novos_dados:
+                return
             self.alterar_profissional(registro, novos_dados)
         except (ProfissionalNaoEncontradoException, ProfissionalJaCadastradoException, DadoInvalidoException) as e:
             self.__tela_profissional.mostrar_mensagem(f"Erro ao alterar profissional: {e}")
 
     def __buscar_profissional_fluxo(self) -> None:
         try:
-            registro = self.__tela_profissional.buscar_profissional()
+            opcoes = [f"{p.registro_profissional} - {p.nome}" for p in self.profissionais]
+            registro = self.__tela_profissional.buscar_profissional(opcoes=opcoes)
+            if not registro:
+                return
             profissional = self.buscar_profissional(registro)
             if profissional is None:
                 raise ProfissionalNaoEncontradoException(registro)
