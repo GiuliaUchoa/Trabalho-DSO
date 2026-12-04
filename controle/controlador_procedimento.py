@@ -102,6 +102,12 @@ class ControladorProcedimento:
         else:
             self.__procedimento_dao.atualizar(procedimento)
 
+        if self.__controlador_sistema is not None and hasattr(self.__controlador_sistema, "controlador_atendimento"):
+            self.__controlador_sistema.controlador_atendimento.sincronizar_referencias(
+                procedimento=procedimento,
+                nome_procedimento_antigo=nome_antigo,
+            )
+
         self.__tela_procedimento.mostrar_mensagem("Procedimento alterado com sucesso!")
 
     def sincronizar_profissional(self, registro_antigo: str, profissional) -> None:
@@ -135,6 +141,7 @@ class ControladorProcedimento:
     # Fluxos de tela
     def __incluir_procedimento_fluxo(self):
         try:
+<<<<<<< HEAD
             ctrl_prof = self.controlador_profissionais
             opcoes_prof = (
                 [f"{p.registro_profissional} - {p.nome}" for p in ctrl_prof.profissionais]
@@ -142,6 +149,9 @@ class ControladorProcedimento:
                 else []
             )
             dados = self.__tela_procedimento.coletar_dados(opcoes_profissionais=opcoes_prof)
+=======
+            dados = self.__tela_procedimento.coletar_dados()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if dados is None:
                 return
             registro = dados["registro_profissional"]
@@ -164,9 +174,14 @@ class ControladorProcedimento:
 
     def __excluir_procedimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [p.nome for p in self.procedimentos]
             nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
             if not nome:
+=======
+            nome = self.__tela_procedimento.seleciona_procedimento()
+            if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.excluir_procedimento(nome)
         except ProcedimentoNaoEncontradoException as e:
@@ -174,14 +189,20 @@ class ControladorProcedimento:
 
     def __alterar_procedimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [p.nome for p in self.procedimentos]
             nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
             if not nome:
+=======
+            nome = self.__tela_procedimento.seleciona_procedimento()
+            if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             procedimento = self.buscar_procedimento(nome)
             if procedimento is None:
                 raise ProcedimentoNaoEncontradoException(nome)
 
+<<<<<<< HEAD
             ctrl_prof = self.controlador_profissionais
             opcoes_prof = (
                 [f"{p.registro_profissional} - {p.nome}" for p in ctrl_prof.profissionais]
@@ -197,6 +218,15 @@ class ControladorProcedimento:
                 },
                 opcoes_profissionais=opcoes_prof,
             )
+=======
+            self.__tela_procedimento.mostra_procedimento({
+                "nome": procedimento.nome,
+                "descricao": procedimento.descricao,
+                "custo": procedimento.custo,
+                "profissional_responsavel": procedimento.profissional_responsavel,
+            })
+            novos_dados = self.__tela_procedimento.coletar_novos_dados()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if not novos_dados:
                 return
 
@@ -222,9 +252,14 @@ class ControladorProcedimento:
 
     def __buscar_procedimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [p.nome for p in self.procedimentos]
             nome = self.__tela_procedimento.seleciona_procedimento(opcoes=opcoes)
             if not nome:
+=======
+            nome = self.__tela_procedimento.seleciona_procedimento()
+            if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             procedimento = self.buscar_procedimento(nome)
             if procedimento is None:

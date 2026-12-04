@@ -63,6 +63,8 @@ class ControladorAtendimento:
     def buscar_atendimento(self, id_atendimento: Optional[int] = None) -> Optional[Atendimento]:
         if id_atendimento is None:
             id_atendimento = self.__tela_atendimento.buscar_atendimento()
+        if id_atendimento is None:
+            return None
         return self.buscar_atendimento_por_id(id_atendimento)
 
     def agendar_atendimento(
@@ -200,6 +202,8 @@ class ControladorAtendimento:
         registro_profissional_antigo: Optional[str] = None,
         tipo_atendimento=None,
         nome_tipo_antigo: Optional[str] = None,
+        procedimento=None,
+        nome_procedimento_antigo: Optional[str] = None,
     ) -> None:
         clinica_atualizada = False
         for atend in self.atendimentos:
@@ -243,6 +247,13 @@ class ControladorAtendimento:
                 if hasattr(atend.tipo_atendimento, "nome_tipo") and atend.tipo_atendimento.nome_tipo.strip().lower() == nome_tipo_antigo.strip().lower():
                     atend.tipo_atendimento = tipo_atendimento
                     alterado = True
+
+            if procedimento is not None and nome_procedimento_antigo:
+                alvo_proc = nome_procedimento_antigo.strip().lower()
+                for idx, proc in enumerate(atend.procedimentos):
+                    if hasattr(proc, "nome") and proc.nome.strip().lower() == alvo_proc:
+                        atend.procedimentos[idx] = procedimento
+                        alterado = True
 
             if alterado:
                 self.__atendimento_dao.atualizar(atend)
@@ -373,6 +384,7 @@ class ControladorAtendimento:
     # Fluxos de tela
     def __agendar_atendimento_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             opcoes_clinicas = [c.nome for c in self.__controlador_clinica.clinicas] if self.__controlador_clinica else []
             opcoes_pacientes = [f"{p.cpf} - {p.nome}" for p in self.__controlador_paciente.pacientes] if self.__controlador_paciente else []
             opcoes_profissionais = [f"{p.registro_profissional} - {p.nome}" for p in self.__controlador_profissionais.profissionais] if self.__controlador_profissionais else []
@@ -384,10 +396,12 @@ class ControladorAtendimento:
                 opcoes_profissionais=opcoes_profissionais,
                 opcoes_tipos=opcoes_tipos,
             )
+=======
+            dados = self.__tela_atendimento.coletar_dados()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if dados is None:
                 return
 
-            # Verificação prévia da idade para questionar acompanhante se menor de idade
             menor_acompanhado = False
             if self.__controlador_paciente is not None:
                 paciente = self.__controlador_paciente.buscar_paciente_por_cpf(dados["cpf_paciente"])
@@ -420,7 +434,11 @@ class ControladorAtendimento:
 
     def __excluir_atendimento_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+=======
+            id_atend = self.__tela_atendimento.buscar_atendimento()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if id_atend is None:
                 return
             self.excluir_atendimento(id_atend)
@@ -429,7 +447,11 @@ class ControladorAtendimento:
 
     def __alterar_atendimento_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+=======
+            id_atend = self.__tela_atendimento.buscar_atendimento()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if id_atend is None:
                 return
             atend = self.buscar_atendimento_por_id(id_atend)
@@ -441,7 +463,13 @@ class ControladorAtendimento:
             )
             if novos_dados:
                 self.alterar_atendimento(id_atend, novos_dados)
-        except (AtendimentoNaoEncontradoException, HorarioForaFuncionamentoException, DadoInvalidoException) as e:
+        except (
+            AtendimentoNaoEncontradoException,
+            HorarioForaFuncionamentoException,
+            PacienteMenorIdadeException,
+            PagamentoInvalidoException,
+            DadoInvalidoException,
+        ) as e:
             self.__tela_atendimento.mostrar_mensagem(f"Erro ao alterar atendimento: {e}")
 
     def __listar_atendimentos_fluxo(self) -> None:
@@ -454,7 +482,11 @@ class ControladorAtendimento:
         self.__tela_atendimento.mostra_lista_atendimentos(dados_lista)
 
     def __buscar_atendimento_fluxo(self) -> None:
+<<<<<<< HEAD
         id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+=======
+        id_atend = self.__tela_atendimento.buscar_atendimento()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
         if id_atend is None:
             return
         atend = self.buscar_atendimento_por_id(id_atend)
@@ -465,13 +497,18 @@ class ControladorAtendimento:
 
     def __registrar_procedimento_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+=======
+            id_atend = self.__tela_atendimento.buscar_atendimento()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if id_atend is None:
                 return
             atend = self.buscar_atendimento_por_id(id_atend)
             if atend is None:
                 raise AtendimentoNaoEncontradoException(id_atend)
 
+<<<<<<< HEAD
             opcoes_proc = (
                 [f"{p.nome} - R$ {p.custo:.2f}" for p in self.__controlador_procedimento.procedimentos]
                 if self.__controlador_procedimento is not None
@@ -479,6 +516,11 @@ class ControladorAtendimento:
             )
             nome_proc = self.__tela_atendimento.coletar_nome_procedimento(opcoes=opcoes_proc)
             if not nome_proc:
+=======
+            self.__tela_atendimento.mostra_atendimento(self.__montar_dados_atendimento_tela(atend))
+            nome_proc = self.__tela_atendimento.coletar_nome_procedimento()
+            if nome_proc is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.registra_procedimento(id_atend, nome_proc)
         except (AtendimentoNaoEncontradoException, ProcedimentoNaoEncontradoException, DadoInvalidoException) as e:
@@ -486,7 +528,11 @@ class ControladorAtendimento:
 
     def __realizar_pagamento_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             id_atend = self.__tela_atendimento.buscar_atendimento(opcoes=self.__opcoes_atendimentos())
+=======
+            id_atend = self.__tela_atendimento.buscar_atendimento()
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             if id_atend is None:
                 return
             atend = self.buscar_atendimento_por_id(id_atend)

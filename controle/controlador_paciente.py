@@ -4,6 +4,7 @@ from limite.tela_paciente import TelaPaciente
 from persistencia.paciente_dao import PacienteDAO
 from excecoes.paciente_ja_cadastrado import PacienteJaCadastradoException
 from excecoes.paciente_nao_encontrado import PacienteNaoEncontradoException
+from excecoes.dado_invalido_exception import DadoInvalidoException
 
 
 class ControladorPaciente:
@@ -118,9 +119,14 @@ class ControladorPaciente:
 
     def __excluir_paciente_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
             cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
             if not cpf:
+=======
+            cpf = self.__tela_paciente.buscar_paciente()
+            if cpf is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.excluir_paciente(cpf)
         except PacienteNaoEncontradoException as e:
@@ -128,9 +134,14 @@ class ControladorPaciente:
 
     def __alterar_paciente_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
             cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
             if not cpf:
+=======
+            cpf = self.__tela_paciente.buscar_paciente()
+            if cpf is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             paciente = self.buscar_paciente_por_cpf(cpf)
             if paciente is None:
@@ -144,6 +155,7 @@ class ControladorPaciente:
             })
             if novos_dados:
                 self.alterar_paciente(cpf, novos_dados)
+<<<<<<< HEAD
         except (PacienteNaoEncontradoException, Exception) as e:
             self.__tela_paciente.mostrar_mensagem(f"Erro ao alterar paciente: {e}")
 
@@ -151,6 +163,14 @@ class ControladorPaciente:
         opcoes = [f"{p.cpf} - {p.nome}" for p in self.pacientes]
         cpf = self.__tela_paciente.buscar_paciente(opcoes=opcoes)
         if not cpf:
+=======
+        except (PacienteNaoEncontradoException, DadoInvalidoException) as e:
+            self.__tela_paciente.mostrar_mensagem(f"Erro ao alterar paciente: {e}")
+
+    def __buscar_paciente_fluxo(self) -> None:
+        cpf = self.__tela_paciente.buscar_paciente()
+        if cpf is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             return
         paciente = self.buscar_paciente_por_cpf(cpf)
         if paciente is not None:

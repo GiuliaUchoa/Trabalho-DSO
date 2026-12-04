@@ -202,9 +202,14 @@ class ControladorClinica:
 
     def __excluir_clinica_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             opcoes = [c.nome for c in self.clinicas]
             nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
             if not nome:
+=======
+            nome = self.__tela_clinica.buscar_clinica()
+            if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.excluir_clinica(nome)
         except ClinicaNaoEncontradaException as e:
@@ -212,9 +217,14 @@ class ControladorClinica:
 
     def __alterar_clinica_fluxo(self) -> None:
         try:
+<<<<<<< HEAD
             opcoes = [c.nome for c in self.clinicas]
             nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
             if not nome:
+=======
+            nome = self.__tela_clinica.buscar_clinica()
+            if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             clinica = self.buscar_clinica(nome)
             if clinica is None:
@@ -227,16 +237,27 @@ class ControladorClinica:
                 "hora_abertura": clinica.hora_abertura,
                 "hora_fechamento": clinica.hora_fechamento,
             })
+<<<<<<< HEAD
             if not novos_dados:
                 return
             self.alterar_clinica(nome, novos_dados)
+=======
+            novos_dados = self.__tela_clinica.coletar_novos_dados()
+            if novos_dados:
+                self.alterar_clinica(nome, novos_dados)
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
         except (ClinicaNaoEncontradaException, ClinicaJaCadastradaException, HorarioInvalidoException, DadoInvalidoException) as e:
             self.__tela_clinica.mostrar_mensagem(f"Erro ao alterar clínica: {e}")
 
     def __buscar_clinica_fluxo(self) -> None:
+<<<<<<< HEAD
         opcoes = [c.nome for c in self.clinicas]
         nome = self.__tela_clinica.buscar_clinica(opcoes=opcoes)
         if not nome:
+=======
+        nome = self.__tela_clinica.buscar_clinica()
+        if nome is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
             return
         clinica = self.buscar_clinica(nome)
         if clinica is not None:

@@ -102,9 +102,14 @@ class ControladorTipoAtendimento:
 
     def __excluir_tipo_atendimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
             nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
             if not nome_tipo:
+=======
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            if nome_tipo is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             self.excluir_tipo_atendimento(nome_tipo)
         except TipoAtendimentoNaoEncontradoException as e:
@@ -112,9 +117,14 @@ class ControladorTipoAtendimento:
 
     def __alterar_tipo_atendimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
             nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
             if not nome_tipo:
+=======
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            if nome_tipo is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             tipo = self.buscar_tipo_atendimento(nome_tipo)
             if tipo is None:
@@ -128,9 +138,14 @@ class ControladorTipoAtendimento:
 
     def __buscar_tipo_atendimento_fluxo(self):
         try:
+<<<<<<< HEAD
             opcoes = [t.nome_tipo for t in self.tipos_atendimentos]
             nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento(opcoes=opcoes)
             if not nome_tipo:
+=======
+            nome_tipo = self.__tela_tipo_atendimento.seleciona_tipo_atendimento()
+            if nome_tipo is None:
+>>>>>>> 2a69a9b (ajusta controladores para funcionamento da interface gráfica)
                 return
             tipo = self.buscar_tipo_atendimento(nome_tipo)
             if tipo is None:
