@@ -51,9 +51,13 @@ class Atendimento:
 
         self.__menor_acompanhado = menor_acompanhado
 
-        # Vincula atendimento na clínica
         if hasattr(self.__clinica, "adicionar_atendimento"):
             self.__clinica.adicionar_atendimento(self)
+        if hasattr(self.__clinica, "adicionar_profissional") and self.__profissional is not None:
+            try:
+                self.__clinica.adicionar_profissional(self.__profissional)
+            except DadoInvalidoException:
+                pass
 
     def __valida_horarios(self, inicio: time, fim: time) -> None:
         if not isinstance(inicio, time) or not isinstance(fim, time):
@@ -130,6 +134,12 @@ class Atendimento:
     def data(self, data: date) -> None:
         if not isinstance(data, date):
             raise DadoInvalidoException("data", "deve ser do tipo datetime.date")
+        self.__valida_paciente_idade(self.__paciente, data, self.__menor_acompanhado)
+        for pag in self.__pagamentos:
+            if pag.data_pagamento > data:
+                raise PagamentoInvalidoException(
+                    f"A nova data do atendimento ({data.strftime('%d/%m/%Y')}) é anterior a um pagamento já registrado ({pag.data_pagamento.strftime('%d/%m/%Y')})."
+                )
         self.__data = data
 
     @property
@@ -172,6 +182,12 @@ class Atendimento:
             raise DadoInvalidoException("valor_total", "deve ser numérico")
         if valor_total < 0:
             raise DadoInvalidoException("valor_total", "não pode ser negativo")
+        novo_total_geral = round(float(valor_total) + self.calcular_custo_procedimentos(), 2)
+        total_pago = round(self.calcular_valor_pago(), 2)
+        if novo_total_geral < total_pago:
+            raise PagamentoInvalidoException(
+                f"O novo valor total (R$ {novo_total_geral:.2f}) não pode ser menor que o valor já pago (R$ {total_pago:.2f})."
+            )
         self.__valor_total = float(valor_total)
 
     @property
